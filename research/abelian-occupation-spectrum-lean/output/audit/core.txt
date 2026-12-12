@@ -1,0 +1,387 @@
+def Occupation.levels.{u_1} : {X : Type u_1} → (X → ℤ) → (X → ℝ) → ℤ → Set ℝ :=
+fun {X : Type u_1} (Q : X → ℤ) (E : X → ℝ) (q : ℤ) => E '' {x : X | Q x = q}
+structure Occupation.OnLattice (S : ℤ → Set ℝ) (k : ℕ) : Prop
+number of parameters: 2
+fields:
+  Occupation.OnLattice.positive : 0 < k
+  Occupation.OnLattice.occupied : ∀ (n : ℕ), 0 < n → (S ↑(n * k)).Nonempty
+  Occupation.OnLattice.superadditive : ∀ (m n : ℕ),
+      0 < m → 0 < n → sInf (S ↑(m * k)) + sInf (S ↑(n * k)) ≤ sInf (S ↑((m + n) * k))
+constructor:
+  Occupation.OnLattice.mk {S : ℤ → Set ℝ} {k : ℕ} (positive : 0 < k)
+    (occupied : ∀ (n : ℕ), 0 < n → (S ↑(n * k)).Nonempty)
+    (superadditive : ∀ (m n : ℕ), 0 < m → 0 < n → sInf (S ↑(m * k)) + sInf (S ↑(n * k)) ≤ sInf (S ↑((m + n) * k))) :
+    OnLattice S k
+def Occupation.Attained : (ℤ → Set ℝ) → Prop :=
+fun (S : ℤ → Set ℝ) => ∀ (q : ℤ), (S q).Nonempty → IsLeast (S q) (sInf (S q))
+def Occupation.Generates.{u_1} : {Γ : Type u_1} → [AddCommMonoid Γ] → Finset Γ → Prop :=
+fun {Γ : Type u_1} [AddCommMonoid Γ] (s : Finset Γ) => AddSubmonoid.closure ↑s = ⊤
+def Occupation.weights.{u_1} : {Γ : Type u_1} → [inst : AddCommMonoid Γ] → (Γ →+ ℤ) → Finset Γ → Finset ℕ :=
+fun {Γ : Type u_1} [AddCommMonoid Γ] (Q : Γ →+ ℤ) (s : Finset Γ) =>
+  (Finset.image (fun (g : Γ) => (Q g).toNat) s).erase 0
+def Occupation.multiplier : ℕ → ℕ :=
+fun (r : ℕ) => max 1 (r - 1)
+def Occupation.chargeUnit : Finset ℕ → ℕ :=
+fun (W : Finset ℕ) => multiplier W.card * W.lcm id
+def Occupation.magnitudes.{u_1} : {Γ : Type u_1} → [inst : AddCommMonoid Γ] → (Γ →+ ℤ) → Finset Γ → Finset ℕ :=
+fun {Γ : Type u_1} [AddCommMonoid Γ] (Q : Γ →+ ℤ) (s : Finset Γ) =>
+  (Finset.image (fun (g : Γ) => (Q g).natAbs) s).erase 0
+def Occupation.absoluteUnit : Finset ℕ → ℕ :=
+fun (W : Finset ℕ) => max 1 (W.card - 2) * W.lcm id
+def Occupation.reducedUnit.{u_2} : {I : Type u_2} → [Fintype I] → (I → ℤ) → ℕ :=
+fun {I : Type u_2} [Fintype I] (a : I → ℤ) => absoluteUnit (Finset.image (fun (i : I) => (a i).natAbs) (charged a))
+def Occupation.Statistic.State : Statistic → Type :=
+fun (x : Statistic) =>
+  match x with
+  | Statistic.boson => Multiset ℕ
+  | Statistic.fermion => Finset ℕ
+def Occupation.Statistic.ground : Statistic → (ℕ → ℝ) → ℕ → ℝ :=
+fun (x : Statistic) (x_1 : ℕ → ℝ) (x_2 : ℕ) =>
+  match x, x_1, x_2 with
+  | Statistic.boson, e, n => n • e 0
+  | Statistic.fermion, e, n => ∑ j ∈ Finset.range n, e j
+def Occupation.counts.{u_1} : {I : Type u_1} → (σ : I → Statistic) → Config σ → I → ℕ :=
+fun {I : Type u_1} (σ : I → Statistic) (c : Config σ) (i : I) => (σ i).number (c i)
+def Occupation.energy.{u_1} : {I : Type u_1} → (σ : I → Statistic) → [Fintype I] → (I → ℕ → ℝ) → Config σ → ℝ :=
+fun {I : Type u_1} (σ : I → Statistic) [Fintype I] (e : I → ℕ → ℝ) (c : Config σ) => ∑ i : I, (σ i).cost (e i) (c i)
+@[reducible] def Occupation.Kernel.{u_1, u_2} : {I : Type u_1} →
+  {A : Type u_2} → [inst : AddCommGroup A] → ((I → ℕ) →+ A) → AddSubmonoid (I → ℕ) :=
+fun {I : Type u_1} {A : Type u_2} [AddCommGroup A] (χ : (I → ℕ) →+ A) => AddMonoidHom.mker χ
+@[reducible] def Occupation.Allowed.{u_1, u_2} : {I : Type u_1} →
+  {A : Type u_2} → [inst : AddCommGroup A] → (I → Statistic) → ((I → ℕ) →+ A) → Type (max 0 u_1) :=
+fun {I : Type u_1} {A : Type u_2} [AddCommGroup A] (σ : I → Statistic) (χ : (I → ℕ) →+ A) =>
+  { c : Config σ // χ (counts σ c) = 0 }
+def Occupation.spectrum.{u_1, u_2} : {I : Type u_1} →
+  {A : Type u_2} →
+    [inst : AddCommGroup A] →
+      (I → Statistic) → (χ : (I → ℕ) →+ A) → [Fintype I] → (↥(Kernel χ) →+ ℤ) → (I → ℕ → ℝ) → ℤ → Set ℝ :=
+fun {I : Type u_1} {A : Type u_2} [AddCommGroup A] (σ : I → Statistic) (χ : (I → ℕ) →+ A) [Fintype I]
+    (Q : ↥(Kernel χ) →+ ℤ) (e : I → ℕ → ℝ) =>
+  levels (fun (c : Allowed σ χ) => Q (label σ χ c)) fun (c : Allowed σ χ) => energy σ e ↑c
+def Occupation.Algorithm.generators.{u_1, u_3} : {I : Type u_1} →
+  [Fintype I] →
+    {T : Type u_3} →
+      [inst : AddCommGroup T] →
+        {d : ℕ} →
+          (χ : (I → ℕ) →+ T × (Fin d → ℤ)) → [DecidableEq I] → [Fintype T] → [DecidableEq T] → Finset ↥(Kernel χ) :=
+fun {I : Type u_1} [Fintype I] {T : Type u_3} [AddCommGroup T] {d : ℕ} (χ : (I → ℕ) →+ T × (Fin d → ℤ)) [DecidableEq I]
+    [Fintype T] [DecidableEq T] =>
+  Algorithm.restrict χ (Algorithm.candidates χ) ⋯
+def Occupation.Algorithm.computedUnit.{u_1, u_3} : {I : Type u_1} →
+  [Fintype I] →
+    {T : Type u_3} →
+      [inst : AddCommGroup T] →
+        {d : ℕ} →
+          (χ : (I → ℕ) →+ T × (Fin d → ℤ)) → [DecidableEq I] → [Fintype T] → [DecidableEq T] → (↥(Kernel χ) →+ ℤ) → ℕ :=
+fun {I : Type u_1} [Fintype I] {T : Type u_3} [AddCommGroup T] {d : ℕ} (χ : (I → ℕ) →+ T × (Fin d → ℤ)) [DecidableEq I]
+    [Fintype T] [DecidableEq T] (Q : ↥(Kernel χ) →+ ℤ) =>
+  chargeUnit (weights Q (Algorithm.generators χ))
+structure Occupation.StrongFactor (f : ℤ → ℝ) : Prop
+number of parameters: 1
+fields:
+  Occupation.StrongFactor.nonneg : ∀ (x : ℤ), 0 ≤ f x
+  Occupation.StrongFactor.at_zero : f 0 = 0
+  Occupation.StrongFactor.even : ∀ (x : ℤ), f (-x) = f x
+  Occupation.StrongFactor.superadditive : ∀ (u v : ℕ), f ↑u + f ↑v ≤ f ↑(u + v)
+constructor:
+  Occupation.StrongFactor.mk {f : ℤ → ℝ} (nonneg : ∀ (x : ℤ), 0 ≤ f x) (at_zero : f 0 = 0)
+    (even : ∀ (x : ℤ), f (-x) = f x) (superadditive : ∀ (u v : ℕ), f ↑u + f ↑v ≤ f ↑(u + v)) : StrongFactor f
+def Occupation.convolution.{u_1} : {I : Type u_1} → [Fintype I] → (I → ℤ) → (I → ℤ → ℝ) → ℤ → Set ℝ :=
+fun {I : Type u_1} [Fintype I] (a : I → ℤ) (f : I → ℤ → ℝ) => levels (total a) fun (x : I → ℤ) => ∑ i : I, f i (x i)
+def Occupation.productUnit.{u_1} : {I : Type u_1} → [Fintype I] → (I → ℤ) → ℕ :=
+fun {I : Type u_1} [Fintype I] (a : I → ℤ) => multiplier (charged a).card * (charged a).lcm fun (i : I) => (a i).natAbs
+def Occupation.Projection.character.{u_1, u_2} : {I : Type u_1} →
+  {K : Type u_2} → [inst : Group K] → [Fintype I] → (σ : I → Statistic) → (I → K →* Circle) → Config σ → K →* Circle :=
+fun {I : Type u_1} {K : Type u_2} [Group K] [Fintype I] (σ : I → Statistic) (κ : I → K →* Circle) (c : Config σ) =>
+  ∏ i : I, (σ i).modeProduct (fun (x : ℕ) => κ i) (c i)
+def Occupation.Projection.constraint.{u_1, u_2} : {I : Type u_1} →
+  {K : Type u_2} → [inst : Group K] → [Fintype I] → (I → K →* Circle) → (I → ℕ) →+ Additive (K →* Circle) :=
+fun {I : Type u_1} {K : Type u_2} [Group K] [Fintype I] (κ : I → K →* Circle) =>
+  { toFun := fun (x : I → ℕ) => Additive.ofMul (∏ i : I, κ i ^ x i), map_zero' := ⋯, map_add' := ⋯ }
+def Occupation.Projection.fixedSpectrum.{u_1, u_2} : {I : Type u_1} →
+  {K : Type u_2} →
+    [inst : Group K] →
+      [inst_1 : Fintype I] →
+        (I → Statistic) →
+          (κ : I → K →* Circle) → (↥(Kernel (Projection.constraint κ)) →+ ℤ) → (I → ℕ → ℝ) → ℤ → Set ℝ :=
+fun {I : Type u_1} {K : Type u_2} [Group K] [Fintype I] (σ : I → Statistic) (κ : I → K →* Circle)
+    (Q : ↥(Kernel (Projection.constraint κ)) →+ ℤ) (e : I → ℕ → ℝ) (q : ℤ) =>
+  {r : ℝ |
+    ∃ (v : ↥(lp (fun (x : Config σ) => ℂ) 2)),
+      v ≠ 0 ∧
+        v ∈ Diagonal.fixed (Projection.character σ κ) ∧
+          Diagonal.HasWeight (Projection.chargeChar σ κ Q) (Diagonal.circleWeight q) v ∧
+            Diagonal.HasWeight (Projection.timeChar σ e) (Diagonal.frequency r) v}
+def Occupation.Capacity.quantum : ℕ → ℕ → ℕ → ℤ :=
+fun (a c j : ℕ) => ↑a + ↑(j + 1 - c)
+def Occupation.Capacity.Fits.{u_1} : {I : Type u_1} → [Fintype I] → (I → ℕ) → (I → ℕ) → ℤ → Prop :=
+fun {I : Type u_1} [Fintype I] (a c : I → ℕ) (q : ℤ) =>
+  ∃ (x : I → ℤ), total (Capacity.coefficient a) x = q ∧ ∀ (i : I), 0 ≤ x i ∧ x i ≤ ↑(c i)
+def Occupation.Capacity.model.{u_1} : {I : Type u_1} → [Fintype I] → (I → ℕ) → (I → ℕ) → ℤ → Set ℝ :=
+fun {I : Type u_1} [Fintype I] (a c : I → ℕ) =>
+  Free.raw (fun (x : I) => Statistic.fermion) (Capacity.tower a c) (Capacity.coefficient a)
+@extract : ∀ {ι : Type u_1} (s : Finset ι) (f : ι → ℤ) (W : Finset ℕ),
+  W.Nonempty →
+    0 ∉ W →
+      (∀ i ∈ s, 0 < f i → (f i).toNat ∈ W) →
+        ∀ {L d t : ℕ},
+          0 < L →
+            (∀ w ∈ W, w ∣ L) →
+              W.card ≤ t + 1 → ↑((d + t) * L) ≤ ∑ i ∈ s, f i → ∃ u ⊆ s, (∀ i ∈ u, 0 < f i) ∧ ∑ i ∈ u, f i = ↑(d * L)
+@splitLabel : ∀ {Γ : Type u_1} [inst : AddCommMonoid Γ] {s : Finset Γ},
+  Generates s →
+    ∀ (Q : Γ →+ ℤ),
+      (∃ (x : Γ), 0 < Q x) →
+        ∀ {M L : ℕ},
+          0 < L →
+            (∀ w ∈ weights Q s, w ∣ L) →
+              (weights Q s).card ≤ M + 1 →
+                ∀ (m n : ℕ),
+                  0 < n →
+                    ∀ (x : Γ),
+                      Q x = ↑((m + n) * (M * L)) →
+                        ∃ (y : Γ) (z : Γ), y + z = x ∧ Q y = ↑(m * (M * L)) ∧ Q z = ↑(n * (M * L))
+@label_onLattice : ∀ {Γ : Type u_1} [inst : AddCommMonoid Γ] {s : Finset Γ},
+  Generates s →
+    ∀ (Q : Γ →+ ℤ),
+      (∃ (x : Γ), 0 < Q x) →
+        ∀ (E : Γ → ℝ),
+          (∀ (x : Γ), 0 ≤ E x) →
+            (∀ (x y : Γ), E x + E y ≤ E (x + y)) → OnLattice (levels (⇑Q) E) (chargeUnit (weights Q s))
+@label_attained : ∀ {Γ : Type u_1} [inst : AddCommMonoid Γ] {s : Finset Γ},
+  Generates s →
+    ∀ (Q : Γ →+ ℤ) (E : Γ → ℝ), (∀ (x : Γ), 0 ≤ E x) → (∀ (x y : Γ), E x + E y ≤ E (x + y)) → Attained (levels (⇑Q) E)
+Statistic.fermion_index : ∀ (x : Finset ℕ) (j : Fin x.card), ↑j ≤ (x.orderEmbOfFin ⋯) j
+@Statistic.fermion_min : ∀ {e : ℕ → ℝ}, Monotone e → ∀ (x : Finset ℕ), ∑ j ∈ Finset.range x.card, e j ≤ ∑ j ∈ x, e j
+@groundEnergy_isLeast : ∀ {I : Type u_1} (σ : I → Statistic) [inst : Fintype I] (e : I → ℕ → ℝ),
+  (∀ (i : I), Monotone (e i)) →
+    ∀ (x : I → ℕ), IsLeast (energy σ e '' {c : Config σ | counts σ c = x}) (groundEnergy σ e x)
+@kernel_fg : ∀ {I : Type u_1} {A : Type u_2} [inst : AddCommGroup A] [Finite I] (χ : (I → ℕ) →+ A), (Kernel χ).FG
+@mem_spectrum : ∀ {I : Type u_1} {A : Type u_2} [inst : AddCommGroup A] (σ : I → Statistic) (χ : (I → ℕ) →+ A)
+  [inst_1 : Fintype I] (Q : ↥(Kernel χ) →+ ℤ) (e : I → ℕ → ℝ) {q : ℤ} {v : ℝ},
+  v ∈ Occupation.spectrum σ χ Q e q ↔
+    ∃ (c : Config σ) (h : χ (counts σ c) = 0), Q ⟨counts σ c, h⟩ = q ∧ energy σ e c = v
+@spectrum_inf_eq : ∀ {I : Type u_1} {A : Type u_2} [inst : AddCommGroup A] (σ : I → Statistic) (χ : (I → ℕ) →+ A)
+  [inst_1 : Fintype I] (Q : ↥(Kernel χ) →+ ℤ) (e : I → ℕ → ℝ),
+  (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : I), Monotone (e i)) →
+      ∀ (q : ℤ), sInf (Occupation.spectrum σ χ Q e q) = sInf (levels (⇑Q) (labelEnergy σ χ e) q)
+@occupationSpectrum : ∀ {I : Type u_1} {A : Type u_2} [inst : AddCommGroup A] (σ : I → Statistic) (χ : (I → ℕ) →+ A)
+  [inst_1 : Fintype I] (Q : ↥(Kernel χ) →+ ℤ) (e : I → ℕ → ℝ),
+  (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : I), Monotone (e i)) →
+      (∃ (x : ↥(Kernel χ)), 0 < Q x) →
+        (∃ (s : Finset ↥(Kernel χ)), Generates s) ∧
+          Attained (Occupation.spectrum σ χ Q e) ∧
+            ∀ (s : Finset ↥(Kernel χ)), Generates s → OnLattice (Occupation.spectrum σ χ Q e) (chargeUnit (weights Q s))
+@Algorithm.effectiveSpectrum : ∀ {I : Type u_1} [inst : Fintype I] {T : Type u_2} [inst_1 : AddCommGroup T] {d : ℕ}
+  (χ : (I → ℕ) →+ T × (Fin d → ℤ)) [inst_2 : DecidableEq I] [inst_3 : Fintype T] [inst_4 : DecidableEq T]
+  (σ : I → Statistic) (Q : ↥(Kernel χ) →+ ℤ) (e : I → ℕ → ℝ),
+  (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : I), Monotone (e i)) →
+      (∃ (x : ↥(Kernel χ)), 0 < Q x) →
+        Attained (Occupation.spectrum σ χ Q e) ∧ OnLattice (Occupation.spectrum σ χ Q e) (Algorithm.computedUnit χ Q)
+@Projection.invariant_projection : ∀ {I : Type u_1} {K : Type u_2} [inst : Group K] [inst_1 : Fintype I]
+  (σ : I → Statistic) (κ : I → K →* Circle),
+  IsStarProjection (Diagonal.project (Projection.character σ κ)) ∧
+    (↑(Diagonal.project (Projection.character σ κ))).range =
+      (Submodule.span ℂ
+          (Diagonal.ket '' {c : Config σ | (Projection.constraint κ) (counts σ c) = 0})).topologicalClosure
+@Projection.continuous_actions : ∀ {I : Type u_1} {K : Type u_2} [inst : Group K] [inst_1 : Fintype I]
+  (σ : I → Statistic) (κ : I → K →* Circle) (Q : ↥(Kernel (Projection.constraint κ)) →+ ℤ) (e : I → ℕ → ℝ)
+  [inst_2 : TopologicalSpace K],
+  (∀ (i : I), Continuous ⇑(κ i)) →
+    ∀ (v : ↥(lp (fun (x : Config σ) => ℂ) 2)),
+      (Continuous fun (g : K) => (Diagonal.act (Projection.character σ κ) g) v) ∧
+        (Continuous fun (z : Circle) => (Diagonal.act (Projection.chargeChar σ κ Q) z) v) ∧
+          Continuous fun (t : Multiplicative ℝ) => (Diagonal.act (Projection.timeChar σ e) t) v
+@Projection.fixedSpectrum_eq : ∀ {I : Type u_1} {K : Type u_2} [inst : Group K] [inst_1 : Fintype I] (σ : I → Statistic)
+  (κ : I → K →* Circle) (Q : ↥(Kernel (Projection.constraint κ)) →+ ℤ) (e : I → ℕ → ℝ),
+  Projection.fixedSpectrum σ κ Q e = Occupation.spectrum σ (Projection.constraint κ) Q e
+@Projection.projectedSpectrum : ∀ {I : Type u_1} {K : Type u_2} [inst : Group K] [inst_1 : Fintype I]
+  (σ : I → Statistic) (κ : I → K →* Circle) (Q : ↥(Kernel (Projection.constraint κ)) →+ ℤ) (e : I → ℕ → ℝ),
+  (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : I), Monotone (e i)) →
+      (∃ (x : ↥(Kernel (Projection.constraint κ))), 0 < Q x) →
+        (∃ (s : Finset ↥(Kernel (Projection.constraint κ))), Generates s) ∧
+          Attained (Projection.fixedSpectrum σ κ Q e) ∧
+            ∀ (s : Finset ↥(Kernel (Projection.constraint κ))),
+              Generates s → OnLattice (Projection.fixedSpectrum σ κ Q e) (chargeUnit (weights Q s))
+@Projection.withPresentation : ∀ {I : Type u_1} {K : Type u_2} {T : Type u_3} [inst : Fintype I]
+  [inst_1 : DecidableEq I] [inst_2 : Group K] [inst_3 : AddCommGroup T] [inst_4 : Fintype T] [inst_5 : DecidableEq T]
+  {d : ℕ} (κ : I → K →* Circle) (χ : (I → ℕ) →+ T × (Fin d → ℤ))
+  (hχ : ∀ (x : I → ℕ), χ x = 0 ↔ (Projection.constraint κ) x = 0) (σ : I → Statistic)
+  (Q : ↥(Kernel (Projection.constraint κ)) →+ ℤ) (e : I → ℕ → ℝ),
+  (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : I), Monotone (e i)) →
+      (∃ (x : ↥(Kernel (Projection.constraint κ))), 0 < Q x) →
+        OnLattice (Projection.fixedSpectrum σ κ Q e)
+          (chargeUnit (weights Q (Algorithm.restrict (Projection.constraint κ) (Algorithm.candidates χ) ⋯)))
+@finite_cutoff : ∀ {I : Type u_1} [inst : Fintype I] (σ : I → Statistic) (e : I → ℕ → ℝ),
+  (∀ (i : I), 0 < e i 0) →
+    (∀ (i : I), Monotone (e i)) →
+      (∀ (i : I), Filter.Tendsto (e i) Filter.atTop Filter.atTop) → ∀ (C : ℝ), {c : Config σ | energy σ e c ≤ C}.Finite
+@weightedConvolution : ∀ {I : Type u_1} [inst : Fintype I] (a : I → ℤ) (f : I → ℤ → ℝ),
+  (∃ (i : I), a i ≠ 0) → (∀ (i : I), StrongFactor (f i)) → OnLattice (convolution a f) (productUnit a)
+@weightedPositive : ∀ {I : Type u_1} [inst : Fintype I] [Nonempty I] (a : I → ℕ) (f : I → ℤ → ℝ),
+  (∀ (i : I), 0 < a i) →
+    (∀ (i : I), StrongFactor (f i)) →
+      OnLattice (convolution (fun (i : I) => ↑(a i)) f) (max 1 (Fintype.card I - 1) * Finset.univ.lcm a)
+@convolution_inf_eq : ∀ {I : Type u_1} [inst : Fintype I] (a : I → ℤ) (f : I → ℤ → ℝ),
+  (∀ (i : I), StrongFactor (f i)) →
+    ∀ (q : ℤ), sInf (convolution a f q) = sInf (levels (⇑(Pair.charge a)) (Pair.cost f) q)
+@Free.freeSpectrum : ∀ {I : Type u_1} (σ : I → Statistic) (e : I → ℕ → ℝ) [inst : Fintype I] (a : I → ℤ),
+  (∃ (i : I), a i ≠ 0) →
+    (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+      (∀ (i : I), Monotone (e i)) →
+        (∀ (q : ℤ), sInf (Free.raw σ e a q) = sInf (convolution a (Free.factor σ e) q)) ∧
+          Attained (Free.raw σ e a) ∧ OnLattice (Free.raw σ e a) (productUnit a)
+Obstruction.weak_not_closed : OnLattice (levels id Obstruction.factor) 2 ∧
+  (∀ (q : ℤ), 0 < q → IsLeast (Obstruction.combined q) ↑(Obstruction.value q)) ∧
+    ∀ (k : ℕ), ¬OnLattice Obstruction.combined k
+Obstruction.arithmetic_limit : {2, 12, 15, 20}.lcm id = 60 ∧
+  2 * 1 + 12 * 4 + 15 * 2 + 20 * 2 = 2 * 60 ∧
+    ¬∃ (x : ℕ) (y : ℕ) (z : ℕ) (w : ℕ), x ≤ 1 ∧ y ≤ 4 ∧ z ≤ 2 ∧ w ≤ 2 ∧ 2 * x + 12 * y + 15 * z + 20 * w = 60
+@Capacity.least_iff_fits : ∀ {I : Type u_1} [inst : Fintype I] {a : I → ℕ},
+  (∀ (i : I), 0 < a i) → ∀ (c : I → ℕ) (q : ℤ), IsLeast (Capacity.model a c q) ↑q ↔ Capacity.Fits a c q
+@Capacity.gap_of_not_fits : ∀ {I : Type u_1} [inst : Fintype I] {a : I → ℕ},
+  (∀ (i : I), 0 < a i) →
+    ∀ (c : I → ℕ) {q : ℤ}, ¬Capacity.Fits a c q → ∀ {v : ℝ}, v ∈ Capacity.model a c q → ↑(q + 1) ≤ v
+Capacity.Four.minimum_sixty : IsLeast (Capacity.model Capacity.Four.charge Capacity.Four.cap 60) 61
+Capacity.Four.minimum_full : IsLeast (Capacity.model Capacity.Four.charge Capacity.Four.cap 120) 120
+Capacity.Four.lcm_fails : Finset.univ.lcm Capacity.Four.charge = 60 ∧
+  sInf (Capacity.model Capacity.Four.charge Capacity.Four.cap 120) <
+      sInf (Capacity.model Capacity.Four.charge Capacity.Four.cap 60) +
+        sInf (Capacity.model Capacity.Four.charge Capacity.Four.cap 60) ∧
+    ¬OnLattice (Capacity.model Capacity.Four.charge Capacity.Four.cap) 60 ∧
+      OnLattice (Capacity.model Capacity.Four.charge Capacity.Four.cap) 180
+@complementary_residues : ∀ {J : Type u_1} (s : Finset J) (a : J → ℤ) (L : ℤ),
+  0 < L →
+    (∀ i ∈ s, 0 < a i ∧ a i < L) →
+      ∑ i ∈ s, a i = L → ∃ (n : ℕ), ∑ i ∈ s, ↑n * a i % L = L ∧ ∀ i ∈ s, ↑n * a i % L ≤ L - a i
+@extract_absolute : ∀ {ι : Type u_1} (s : Finset ι) (f : ι → ℤ) (W : Finset ℕ),
+  0 ∉ W →
+    (∀ i ∈ s, f i ≠ 0 → (f i).natAbs ∈ W) →
+      ∀ {L t : ℕ},
+        0 < L →
+          (∀ w ∈ W, w ∣ L) →
+            0 < t → W.card ≤ t + 1 → ∑ i ∈ s, f i = ↑(t * L) → ∃ u ⊆ s, (∀ i ∈ u, 0 < f i) ∧ ∑ i ∈ u, f i = ↑L
+@absolute_onLattice : ∀ {Γ : Type u_1} [inst : AddCommMonoid Γ] {s : Finset Γ},
+  Generates s →
+    ∀ (Q : Γ →+ ℤ),
+      (∃ (x : Γ), 0 < Q x) →
+        ∀ (E : Γ → ℝ),
+          (∀ (x : Γ), 0 ≤ E x) →
+            (∀ (x y : Γ), E x + E y ≤ E (x + y)) → OnLattice (levels (⇑Q) E) (absoluteUnit (magnitudes Q s))
+@spectrum_absolute : ∀ {I : Type u_1} {A : Type u_2} [inst : Fintype I] [inst_1 : AddCommGroup A] (σ : I → Statistic)
+  (χ : (I → ℕ) →+ A) (Q : ↥(Kernel χ) →+ ℤ) (e : I → ℕ → ℝ),
+  (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : I), Monotone (e i)) →
+      (∃ (x : ↥(Kernel χ)), 0 < Q x) →
+        ∀ {s : Finset ↥(Kernel χ)},
+          Generates s → OnLattice (Occupation.spectrum σ χ Q e) (absoluteUnit (magnitudes Q s))
+@Projection.projectedAbsolute : ∀ {I : Type u_1} {K : Type u_2} [inst : Fintype I] [inst_1 : Group K]
+  (σ : I → Statistic) (κ : I → K →* Circle) (Q : ↥(Kernel (Projection.constraint κ)) →+ ℤ) (e : I → ℕ → ℝ),
+  (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : I), Monotone (e i)) →
+      (∃ (x : ↥(Kernel (Projection.constraint κ))), 0 < Q x) →
+        ∀ {s : Finset ↥(Kernel (Projection.constraint κ))},
+          Generates s → OnLattice (Projection.fixedSpectrum σ κ Q e) (absoluteUnit (magnitudes Q s))
+@weightedReduced : ∀ {I : Type u_1} [inst : Fintype I] (a : I → ℤ) (f : I → ℤ → ℝ),
+  (∃ (i : I), a i ≠ 0) → (∀ (i : I), StrongFactor (f i)) → OnLattice (convolution a f) (reducedUnit a)
+@Free.reduced : ∀ {I : Type u_1} [inst : Fintype I] (σ : I → Statistic) (e : I → ℕ → ℝ) (a : I → ℤ),
+  (∃ (i : I), a i ≠ 0) →
+    (∀ (i : I) (j : ℕ), 0 ≤ e i j) → (∀ (i : I), Monotone (e i)) → OnLattice (Free.raw σ e a) (reducedUnit a)
+Capacity.Four.first_lcm_multiple : ¬OnLattice (Capacity.model Capacity.Four.charge Capacity.Four.cap) 60 ∧
+  OnLattice (Capacity.model Capacity.Four.charge Capacity.Four.cap) 120
+Example.repeats_and_signs : particle 0 ≠ particle 1 ∧
+  Example.signed (particle 0) = 2 ∧
+    Example.signed (particle 1) = 2 ∧
+      Example.signed (particle 2) = 0 ∧
+        Example.signed (particle 3) = -3 ∧
+          weights Example.signed (particles (Fin 5)) = {2, 3} ∧
+            chargeUnit (weights Example.signed (particles (Fin 5))) = 6 ∧ productUnit ![2, 2, 0, -3, 3] = 18
+Example.parity_spectrum : ∀ (s : Fin 1 → Statistic) (e : Fin 1 → ℕ → ℝ),
+  (∀ (i : Fin 1) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : Fin 1), Monotone (e i)) →
+      OnLattice (Occupation.spectrum s Example.parity Example.evenCharge e)
+        (Algorithm.computedUnit Example.parity Example.evenCharge)
+Example.normalization : ∀ (P : AddSubmonoid Example.Vector),
+  (∀ (x : Example.Vector), x ∈ P ↔ Example.balance x = 0) → ∀ (x : ↥P), Example.twice ↑x = 2 * (Example.observed P) x
+Example.single_particle : ∀ (i : Fin 4),
+  Example.neutral (particle i) ≠ 0 ∧ ¬∃ (q : ℤ), Example.twice (particle i) = 2 * q
+Example.plus_realized : ∃ (c : Config Example.mixed),
+  counts Example.mixed c = Example.plus ∧
+    ∃ (h : Example.neutral (counts Example.mixed c) = 0),
+      (Example.observed (Kernel Example.neutral)) ⟨counts Example.mixed c, h⟩ = 1
+Example.parent_not_periodic : (Example.parent (particle 0)) (Multiplicative.ofAdd (2 * Real.pi)) ≠ 1
+Example.agrees_on_invariants : ∀ v ∈ Diagonal.fixed (Projection.character Example.mixed Example.flavor),
+  ∀ (t : ℝ),
+    (Diagonal.act (fun (c : Config Example.mixed) => Example.parent (counts Example.mixed c)) (Multiplicative.ofAdd t))
+        v =
+      (Diagonal.act (Projection.chargeChar Example.mixed Example.flavor (Example.observed Example.NeutralKernel))
+          (Circle.exp t))
+        v
+Example.mixed_projection : ∀ (e : Fin 4 → ℕ → ℝ),
+  (∀ (i : Fin 4) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : Fin 4), Monotone (e i)) →
+      OnLattice (Projection.fixedSpectrum Example.mixed Example.flavor (Example.observed Example.NeutralKernel) e) 1
+'Occupation.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.splitLabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.label_onLattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.label_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Statistic.fermion_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Statistic.fermion_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.groundEnergy_isLeast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.kernel_fg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.spectrum_inf_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.occupationSpectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Algorithm.effectiveSpectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Projection.invariant_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Projection.continuous_actions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Projection.fixedSpectrum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Projection.projectedSpectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Projection.withPresentation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.finite_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.weightedConvolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.weightedPositive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.convolution_inf_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.convolution_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Free.freeSpectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Obstruction.weak_not_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Obstruction.arithmetic_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Capacity.least_iff_fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Capacity.gap_of_not_fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Capacity.tower_diverges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Capacity.Four.minimum_sixty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Capacity.Four.minimum_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Capacity.Four.lcm_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.complementary_residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.extract_absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.absolute_onLattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.spectrum_absolute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Projection.projectedAbsolute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.weightedReduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Free.reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Capacity.Four.first_lcm_multiple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Example.repeats_and_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Example.parity_spectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Example.normalization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Example.single_particle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Example.plus_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Example.parent_not_periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Example.agrees_on_invariants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Example.mixed_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OAI.AlgebraicGeometry.AbelianModuli.HilbertConstruction.Bounded.CountSelection.exists_bounded_counts_with_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Occupation.Davenport.IsMinimalZeroSumSeq.le_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Tau.diagonalCLM_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Tau.isSelfAdjoint_diagonalCLM_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AddSubmonoid.fg_of_subtractive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Set.IsPWO.image_of_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 617 declarations from 25 Occupation modules
+("label", 6)
+("factor", 18)
+("finite", 2)
+("mixed", 1)

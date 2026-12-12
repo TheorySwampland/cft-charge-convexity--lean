@@ -38,6 +38,18 @@ $$
 $$
 It follows that $B'\ge(m+n)M-r+1\ge mM$. Select $mM$ whole blocks and sum the labels at their original positions to get $y$. All remaining occurrences, including every zero or negative charge, form $z$. Thus $x=y+z$, $Q(y)=mk$, and $Q(z)=nk$. Equal charges never justify substituting one label for another. Now $E(x)\ge E(y)+E(z)\ge f(mk)+f(nk)$. Taking the infimum over the original fiber proves the inequality independently of attainment. The argument works for any positive common multiple $L$ and any $M\ge1$ with $M+1\ge r$.
 
+## A second sufficient unit
+
+Group the nonzero generator charges by **magnitude**. Put $V=\{|Q(g)|:g\in G,\ Q(g)\ne0\}$, $s=|V|$ and $D=\operatorname{lcm}(V)$. Then
+$$
+k_{\rm abs}=\max(1,s-2)D
+$$
+also works in Theorem 1. Magnitudes occurring only with a negative sign enter this formula. Neither bound dominates the other in general. For paired towers $V$ consists of the distinct nonzero absolute weights, so the factor-count multiplier can be reduced to $\max(1,s-2)$. For Theorem 2 one uses the charges of kernel generators.
+
+It suffices to extract one positive block of charge $D$ whenever the total is $tD$ with $t>0$ and $t\ge s-1$. Let $A_w$ be the signed net charge of the magnitude-$w$ group. If $A_w\ge D$, enough positive occurrences are available there. Otherwise the gaps $b_w=D-A_w$ are positive and sum to $(s-t)D$. Hence $t=s-1$, the gaps sum to $D$, and every gap is strictly less than $D$.
+
+Consider $v_w(n)=nb_w\bmod D$. The residues sum to $D$ at $n=1$. If they sum to $D$ and some $v_w(n)>D-b_w$, adding $b$ gives total $2D$ with that one coordinate strictly above $D$. The remaining coordinates together sum to less than $D$. Reduction modulo $D$ therefore restores the sum $D$. All residues vanish at $n=D$, so some step has sum $D$ with $v_w(n)\le A_w$ in every coordinate. Each residue is divisible by $w$ and can be taken from the original positive occurrences. Iterate until the first group is full. Immediately before the last extraction, at least $\max(1,s-2)+1$ blocks remain.
+
 ## Effective computation
 
 `chargeUnit (weights Q G)` can be evaluated from generators and their charges. The abstract group theorem does not assume an algorithmic presentation of an arbitrary group. For an explicit map
@@ -84,7 +96,7 @@ Take $a=(2,12,15,20)$ and $c=(1,4,2,2)$. At $q=120$ the full capacity gives equa
 $$
 F(120)=120<122=2F(60).
 $$
-The unscaled LCM fails here. The original sufficient unit $180$ works. This argument uses the specified towers and proves a stronger conclusion than the suballocation calculation alone. No claim is made that these artificial towers occur in a local CFT.
+The unscaled LCM fails here. The original sufficient unit $180$ works and so does $120$ from the magnitude rule. Hence $120$ is the smallest valid **multiple of $60$** for this example. Other units are not excluded. This argument uses the specified towers and proves a stronger conclusion than the suballocation calculation alone. No claim is made that these artificial towers occur in a local CFT.
 
 ## Scope and attribution
 

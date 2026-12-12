@@ -22,6 +22,7 @@
 | Product spectrum, Free matter application | [Free](Occupation/Free.lean) `Free.strong`, `Free.reduction`, `Free.freeSpectrum` | 输入为共轭的自由模式塔 · Conjugate free-mode towers as input |
 | Product spectrum, Arithmetic limitation and Weak factor obstruction | [Obstruction](Occupation/Obstruction.lean) `Obstruction.arithmetic_limit`, `combined_isLeast`, `weak_not_closed` | 拆分失败和弱因子反例的逻辑地位不同 · A splitting obstruction and a separate sequence-level counterexample |
 | Extension of Arithmetic limitation | [Capacity](Occupation/Capacity.lean) `Capacity.least_iff_fits`, `gap_of_not_fits`, `Four.minimum_sixty`, `Four.minimum_full`, `Four.lcm_fails` | 另设具体模式代价，证明能量不等式在未放大公倍数失败 · Explicit positive divergent towers realizing a strict energy violation |
+| Absolute-charge extension | [Residue](Occupation/Residue.lean) `complementary_residues`, `extract_absolute`, [Absolute](Occupation/Absolute.lean) `absolute_onLattice`, `weightedReduced`, [Comparison](Occupation/Comparison.lean) `Projection.projectedAbsolute`, `Capacity.Four.first_lcm_multiple` | 不同非零荷大小给出的第二单位 · A second rule counting the distinct nonzero magnitudes |
 
 ## 归属 · Attribution
 
@@ -32,6 +33,10 @@
 **纯正权。** 当全由正项给出指定总荷时，合并相同权重后，$\sum_w w x_w=L$ 是一个维数 $r-1$ 的格单纯形。取一个格顶点作原点，在相应的核格中使用[格多面体膨胀的整数分解性质](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/53B2EE065E7434C11A6BE7EE8DA147FF/S0008439500023080a.pdf/convex-normal-pairs-of-polytopes.pdf#page=1)，$r\ge3$ 时 $(r-2)L$ 已足够。点和线段取 $L$ 即可。带负荷时正项和可能超额，该等式截面推导不能直接套用。整数行算法使用的 $2D+1$ 只是易于计算的界。已有[原始分拆恒等式界](https://math.berkeley.edu/~bernd/GBCP.pdf#page=30)和[整数零和序列界](https://www2.math.ethz.ch/EMIS/journals/INTEGERS/papers/n70/n70.pdf#page=2)更精细。
 
 **Positive weights.** For an exact total of positive terms the weight simplex is a lattice simplex of dimension $r-1$ after translation. The classical dilation bound just cited gives $\max(1,r-2)L$. Negative terms can leave the positive total off the prescribed slice. The one-row bound $2D+1$ used for enumeration is deliberately elementary. Sharper primitive partition and zero-sum bounds are known.
+
+**近期正权结果。** [Muller–Paemurru, arXiv:2510.03036v2](https://arxiv.org/pdf/2510.03036v2#page=7) 的定理 1.24 已给正权 Veronese 生成上界，允许按等价变换缩短权向量。例 1.25 和定理 8.7 给出各维的尖锐分解障碍，[注 1.32](https://arxiv.org/pdf/2510.03036v2#page=9) 明列 $(2,12,15,20)$。另见 [Adeyemo–Bunnett–Levicán-Santibáñez, arXiv:2510.05076v1](https://arxiv.org/pdf/2510.05076v1#page=3) 的矩形单纯形方法。这里用各绝对值类的净荷和逐项取模直接证明有符号版本。只要正负权先成对消去，剩下有负类时正类至少少一类，全正时可用经典定理，也能理解这个上界。
+
+**Recent positive-weight work.** The references above already give positive-weight generation and sharp arithmetic obstructions, including the weight tuple of the four-tower example. Our signed proof uses complementary residues of the signed totals in each magnitude class. Equivalently, after cancelling opposite occurrences of the same magnitude, either fewer positive classes remain or the positive-weight result applies. The strict spectral failure additionally requires the explicit energy construction.
 
 **本地增量。** 旧稿给因子数版本与两条边界，紧群稿把分块用于带荷标签且按不同正值计数，独立复核指定阿贝尔核与正负占据换元。本次实现把分块、最小化、生成、实际固定子空间与联合本征向量接成 Lean 证明，另给出无强制增长时的取小和有显式表示时的生成系算法。复用的外部声明与修改见[来源记录](vendor/README.md)。未宣称首创一般分块、最优单位或全题解答。
 

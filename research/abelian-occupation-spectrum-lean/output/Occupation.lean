@@ -1,4 +1,4 @@
 module
 
-public import Occupation.Capacity
+public import Occupation.Comparison
 public import Occupation.Normalization

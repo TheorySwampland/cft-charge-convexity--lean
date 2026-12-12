@@ -16,6 +16,9 @@ open Occupation
 #print Occupation.weights
 #print Occupation.multiplier
 #print Occupation.chargeUnit
+#print Occupation.magnitudes
+#print Occupation.absoluteUnit
+#print Occupation.reducedUnit
 #print Occupation.Statistic.State
 #print Occupation.Statistic.ground
 #print Occupation.counts
@@ -65,6 +68,14 @@ open Occupation
 #check @Occupation.Capacity.Four.minimum_sixty
 #check @Occupation.Capacity.Four.minimum_full
 #check @Occupation.Capacity.Four.lcm_fails
+#check @Occupation.complementary_residues
+#check @Occupation.extract_absolute
+#check @Occupation.absolute_onLattice
+#check @Occupation.spectrum_absolute
+#check @Occupation.Projection.projectedAbsolute
+#check @Occupation.weightedReduced
+#check @Occupation.Free.reduced
+#check @Occupation.Capacity.Four.first_lcm_multiple
 #check @Occupation.Example.repeats_and_signs
 #check @Occupation.Example.parity_spectrum
 #check @Occupation.Example.normalization
@@ -105,6 +116,14 @@ open Occupation
 #print axioms Occupation.Capacity.Four.minimum_sixty
 #print axioms Occupation.Capacity.Four.minimum_full
 #print axioms Occupation.Capacity.Four.lcm_fails
+#print axioms Occupation.complementary_residues
+#print axioms Occupation.extract_absolute
+#print axioms Occupation.absolute_onLattice
+#print axioms Occupation.spectrum_absolute
+#print axioms Occupation.Projection.projectedAbsolute
+#print axioms Occupation.weightedReduced
+#print axioms Occupation.Free.reduced
+#print axioms Occupation.Capacity.Four.first_lcm_multiple
 #print axioms Occupation.Example.repeats_and_signs
 #print axioms Occupation.Example.parity_spectrum
 #print axioms Occupation.Example.normalization
