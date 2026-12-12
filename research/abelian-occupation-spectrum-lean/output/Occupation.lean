@@ -1,4 +1,3 @@
 module
 
-public import Occupation.Convolution
-public import Occupation.Effective
+public import Occupation.Normalization

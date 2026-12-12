@@ -1,0 +1,4 @@
+b4a1440092bb89b3d4c905a9144b81aa427d845c0d2705274e1fb310eb222e96  TauCeti/Analysis/Normed/Lp/Basic.lean
+71ee3f46f3d3762df4b5f00d44e55627a3ed6e8d6e867493bfea7ad614e51818  TauCeti/Analysis/Normed/Lp/MapCLM.lean
+ca952a351f6ed651470f918e3e26381547b1b6277c8da132aa9c8241884f08ef  TauCeti/Analysis/Normed/Lp/Diagonal/Basic.lean
+6955be86530dba817155f4a493e4e2c9fd93eb3908fb2c1b07f22c70077acd0b  TauCeti/Analysis/Normed/Lp/Diagonal/Positive.lean
