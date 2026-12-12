@@ -1,0 +1,7 @@
+/draft/upstream/
+/draft/probe/
+/output/.lake/
+*.olean
+*.olean.*
+*.ilean
+*.ir
