@@ -1,10 +1,10 @@
 import Occupation
 
-set_option pp.universes true
+set_option pp.universes false
 set_option pp.proofs false
 set_option pp.funBinderTypes true
 set_option pp.piBinderTypes true
-set_option pp.width 105
+set_option format.width 112
 
 open Occupation
 
