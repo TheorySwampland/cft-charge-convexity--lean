@@ -1,0 +1,91 @@
+# Occupation spectra with abelian charge constraints
+
+## Statement
+
+Let $I$ be a finite set of species. Each species $i$ has infinitely many modes numbered from zero, including multiplicity, with nonnegative nondecreasing one-particle energies $e_i(j)\in\mathbb R$. A bosonic configuration is a finite multiset of mode numbers. A fermionic configuration is a finite subset. Write $N_i(c)$ for the particle count and $H(c)$ for the sum of energies of the occupied modes, with multiplicity.
+
+For an arbitrary abelian group $A$ and an additive map $\chi\colon\mathbb N^I\to A$, keep exactly the configurations with $N(c)\in\Gamma=\ker\chi$. Let $Q\colon\Gamma\to\mathbb Z$ be additive and assume $Q(x)>0$ for some $x\in\Gamma$. Torsion in $A$ is allowed. Only the restricted charge needs to be integral. Define
+$$
+S_q=\{H(c)\mid N(c)\in\Gamma,\ Q(N(c))=q\}.
+$$
+Lean keeps these sets of realized energies, so empty sectors are explicit. Write $f(q)=\inf S_q$ on occupied sectors.
+
+**Theorem 1.** The monoid $\Gamma$ is finitely generated, and every nonempty $S_q$ has a least element. For **any** finite generating family $G$ of $\Gamma$ put
+$$
+W=\{Q(g)\mid g\in G,\ Q(g)>0\},\quad r=|W|,\quad
+L=\operatorname{lcm}(W),\quad M=\max(1,r-1),\quad k=ML.
+$$
+Count distinct positive values. Then $k>0$ and
+$$
+S_{nk}\ne\varnothing\quad(n\ge1),\qquad
+f(mk)+f(nk)\le f((m+n)k)\quad(m,n\ge1).
+$$
+The multipliers $m,n$ are integers. One $k$ works for every pair and need not be optimal. The Lean declaration is `Occupation.occupationSpectrum`.
+
+## Proof
+
+**Minimization over modes.** At fixed counts $x$, all $x_i$ bosons can occupy the lowest mode, which costs $e_i(0)$ per particle. In a fermionic subset the sorted occupied indices satisfy $j_a\ge a$ by induction on $a$. Filling the first $x_i$ distinct modes realizes the lower bound. Thus the exact minimum at $x$ is
+$$
+E(x)=\sum_{i\in B}x_i e_i(0)+\sum_{i\in F}\sum_{0\le j<x_i}e_i(j).
+$$
+In a fermionic prefix of length $u+v$, the final $v$ terms satisfy $e_i(u+j)\ge e_i(j)$. Hence $E(x+y)\ge E(x)+E(y)$. This is addition of occupation labels. The proof never puts two identical fermions in the same mode. The specified filling realizes every reduced energy, and every original energy bounds its reduced energy from above.
+
+**Generation and attainment.** If $x$ and $x+y$ belong to the kernel, cancellation gives $\chi(y)=0$. The well-quasi-order on $\mathbb N^I$ and Mathlib's `AddSubmonoid.fg_of_subtractive` give finite generation. For any finitely generated additive commutative monoid, pull back a nonnegative superadditive energy along the surjection $\mathbb N^G\to\Gamma$. The pullback is coordinatewise monotone. The preimage of each charge fiber is well-quasi-ordered by Dickson's lemma. Its monotone image in $\mathbb R$ is well-founded and thus has a least element when nonempty. This requires no gap, coercivity or uniqueness of the presentation.
+
+**Signed splitting.** Some generator has positive charge. Repetitions of it occupy every $nk$. Decompose an arbitrary label of charge $(m+n)k$ into generator occurrences. Group positions by positive charge $w$, making blocks of $L/w$ positions each. If $B'$ is the total number of complete blocks and $R$ the positive charge left over, then
+$$
+(m+n)ML\le B'L+R,\qquad 0\le R<rL.
+$$
+It follows that $B'\ge(m+n)M-r+1\ge mM$. Select $mM$ whole blocks and sum the labels at their original positions to get $y$. All remaining occurrences, including every zero or negative charge, form $z$. Thus $x=y+z$, $Q(y)=mk$, and $Q(z)=nk$. Equal charges never justify substituting one label for another. Now $E(x)\ge E(y)+E(z)\ge f(mk)+f(nk)$. Taking the infimum over the original fiber proves the inequality independently of attainment. The argument works for any positive common multiple $L$ and any $M\ge1$ with $M+1\ge r$.
+
+## Effective computation
+
+`chargeUnit (weights Q G)` can be evaluated from generators and their charges. The abstract group theorem does not assume an algorithmic presentation of an arbitrary group. For an explicit map
+$$
+\chi\colon\mathbb N^I\to T\times\mathbb Z^d,
+$$
+`Algorithm.computedUnit` computes the unit directly, given finite enumerations and decidable equality for $I$ and the finite abelian group $T$, and evaluable maps $\chi,Q$. Either $T$ may be trivial or $d$ may be zero.
+
+Start with the single-particle vectors. Impose the finite group component first and then each integer equation. At each step enumerate sums of at most $B$ of the current generators, discard duplicate sums, and retain the solutions to the new equation. Use $B=|T|$ for the finite group, by the partial-sum pigeonhole bound for minimal zero-sum sequences. For one integer row take $B=2D+1$, where $D$ is the maximum absolute row value on the current generators. In a minimal zero-sum sequence successively delete a term with the same weak sign as the remaining total, choosing either sign at zero. Each nonempty residual sum lies in $[-D,D]$, and two equal residual sums would give a nonempty proper zero-sum subsequence. Strong induction on positions decomposes an arbitrary relation into minimal ones. Each step therefore still generates the entire kernel. The procedure can be expensive and can produce redundant generators.
+
+## Invariant subspace
+
+Give each mode of species $i$ the same flavor character $\kappa_i\colon K\to U(1)$. Multiplying the individual phases on the complex Hilbert space $\ell^2(\mathcal C)$ of all configurations gives
+$$
+U(g)\lvert c\rangle=\prod_i\kappa_i(g)^{N_i(c)}\lvert c\rangle.
+$$
+Here $\chi(x)$ denotes the product character $\prod_i\kappa_i^{x_i}$, with the character group written additively. Each $U(g)$ is a surjective complex linear isometry. Comparing coordinates identifies the fixed vectors as precisely those supported on configurations with $\chi(N(c))=0$. The corresponding indicator multiplier is a self-adjoint idempotent. Its range is the fixed space and also the closed linear span of the basis vectors with trivial character. If each input character is continuous, finite-support approximation and isometry give strong continuity.
+
+**Theorem 2.** Time translations and the charge circle act on the invariant coordinates by $\exp(itH(c))$ and $z^{Q(N(c))}$. Their joint point spectrum, defined by nonzero simultaneous eigenvectors in the fixed space, agrees at each charge with the entire set $S_q$. A nonzero coordinate detects the two eigencharacters. Conversely, take the basis vector of that configuration. Theorem 1 therefore applies to this projected spectrum. The implementation extends the circle action by the identity on the discarded orthogonal complement, without giving the parent occupation monoid an additive integral charge. An explicit finite system of equations with the same zero test as triviality of the product character gives a computable set of generators here as well.
+
+For compact abelian flavor actions the input is an already diagonal mode basis with characters independent of mode number within a species. If $e_i(0)>0$ and $e_i(j)\to\infty$, `finite_cutoff` also gives finitely many basis configurations below any finite energy bound. Those extra hypotheses concern discreteness, whereas the minimum theorem permits nonnegative, nondecreasing energies.
+
+## Signed convolution
+
+**Theorem 3.** Let $I$ be finite, let $a_i$ be integers with at least one nonzero, and let $f_i\colon\mathbb Z\to\mathbb R$ be finite, nonnegative, even, zero at zero and superadditive on all nonnegative integers. Set
+$$
+F(q)=\inf_{\sum_i a_ix_i=q,\ x_i\in\mathbb Z}\sum_i f_i(x_i).
+$$
+For $J=\{i:a_i\ne0\}$ the unit $k=\max(1,|J|-1)\operatorname{lcm}_{i\in J}|a_i|$ has the same occupancy and superadditivity properties. The original convention counts factors with multiplicity. The declaration `weightedPositive` gives that exact formula for positive weights.
+
+Write $x_i=p_i-n_i$ and assign the cost $f_i(p_i)+f_i(n_i)$. Nonnegativity and superadditivity imply monotonicity on the nonnegative half-line. Cancelling pairs preserves charge and cannot increase the cost. Conversely, taking positive and negative parts recovers the original cost. This works without superadditivity across opposite signs. For conjugate free-mode towers put $f_i(x)=E_i(|x|)$. The theorem `Free.freeSpectrum` derives the convolution identity, occupancy, attainment and inequalities from raw configurations of both towers.
+
+**Limit of the hypothesis.** Take the even-charge cost $x^2$ and the odd-charge cost $|x|+1$. Each factor works at unit two. For two identical factors of weight one, the convolution at positive $q$ is $q+2$ for even $q$ and $q+1$ for odd $q$. The pair $m=n=2$ violates the inequality for every candidate unit. This is an abstract sequence example. A separate arithmetic example with weights $(2,12,15,20)$ and counts $(1,4,2,2)$ has total $120$ but no suballocation of weight $60$. It refutes only the proposed splitting shortcut.
+
+## A spectral example at the unscaled LCM
+
+The suballocation obstruction can be made into an energy obstruction by specifying the spectrum. Give each positive weight $a_i$ a pair of conjugate fermionic towers with the same energies
+$$
+e_i(j)=a_i+\max(0,j+1-c_i),\qquad j\ge0.
+$$
+Here $c_i$ is a nonnegative integer. These energies are strictly positive, nondecreasing and unbounded. The cost for net occupation $x_i$ is at least $a_i x_i$, with equality exactly for $0\le x_i\le c_i$. A negative $x_i$ cannot saturate this bound. Summing the nonnegative defects proves that the minimum at $q$ equals $q$ exactly when a nonnegative allocation within the capacities exists. If none exists, every realized energy is at least $q+1$ by integrality.
+
+Take $a=(2,12,15,20)$ and $c=(1,4,2,2)$. At $q=120$ the full capacity gives equality. At $q=60$ the arithmetic obstruction excludes equality, and $(0,5,0,0)$ costs $61$. Thus
+$$
+F(120)=120<122=2F(60).
+$$
+The unscaled LCM fails here. The original sufficient unit $180$ works. This argument uses the specified towers and proves a stronger conclusion than the suballocation calculation alone. No claim is made that these artificial towers occur in a local CFT.
+
+## Scope and attribution
+
+The [proof map](map.md) separates the classical qualitative sublattice argument, stronger positive-weight results, the explicit unit of the local manuscripts and this implementation. Atlas #93 requires a complete graded unitary local CFT and a faithful internal circle generated by a conserved current. Applying this work to a physical theory still requires identification of its full joint radial energy and charge decomposition, including every local sector present in that theory. An equality of ungraded energy spectra would be insufficient. The Lean development does not construct general compact-group Schur decompositions, identify an arbitrary interacting spectrum, or settle the universal Atlas conjecture.

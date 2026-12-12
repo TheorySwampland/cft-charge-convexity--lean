@@ -31,6 +31,9 @@ open Occupation
 #print Occupation.Projection.character
 #print Occupation.Projection.constraint
 #print Occupation.Projection.fixedSpectrum
+#print Occupation.Capacity.quantum
+#print Occupation.Capacity.Fits
+#print Occupation.Capacity.model
 
 -- @ keeps instance arguments and implicit parameters visible.
 #check @Occupation.extract
@@ -50,9 +53,18 @@ open Occupation
 #check @Occupation.Projection.fixedSpectrum_eq
 #check @Occupation.Projection.projectedSpectrum
 #check @Occupation.Projection.withPresentation
+#check @Occupation.finite_cutoff
 #check @Occupation.weightedConvolution
 #check @Occupation.weightedPositive
 #check @Occupation.convolution_inf_eq
+#check @Occupation.Free.freeSpectrum
+#check @Occupation.Obstruction.weak_not_closed
+#check @Occupation.Obstruction.arithmetic_limit
+#check @Occupation.Capacity.least_iff_fits
+#check @Occupation.Capacity.gap_of_not_fits
+#check @Occupation.Capacity.Four.minimum_sixty
+#check @Occupation.Capacity.Four.minimum_full
+#check @Occupation.Capacity.Four.lcm_fails
 #check @Occupation.Example.repeats_and_signs
 #check @Occupation.Example.parity_spectrum
 #check @Occupation.Example.normalization
@@ -79,10 +91,20 @@ open Occupation
 #print axioms Occupation.Projection.fixedSpectrum_eq
 #print axioms Occupation.Projection.projectedSpectrum
 #print axioms Occupation.Projection.withPresentation
+#print axioms Occupation.finite_cutoff
 #print axioms Occupation.weightedConvolution
 #print axioms Occupation.weightedPositive
 #print axioms Occupation.convolution_inf_eq
 #print axioms Occupation.convolution_attained
+#print axioms Occupation.Free.freeSpectrum
+#print axioms Occupation.Obstruction.weak_not_closed
+#print axioms Occupation.Obstruction.arithmetic_limit
+#print axioms Occupation.Capacity.least_iff_fits
+#print axioms Occupation.Capacity.gap_of_not_fits
+#print axioms Occupation.Capacity.tower_diverges
+#print axioms Occupation.Capacity.Four.minimum_sixty
+#print axioms Occupation.Capacity.Four.minimum_full
+#print axioms Occupation.Capacity.Four.lcm_fails
 #print axioms Occupation.Example.repeats_and_signs
 #print axioms Occupation.Example.parity_spectrum
 #print axioms Occupation.Example.normalization
