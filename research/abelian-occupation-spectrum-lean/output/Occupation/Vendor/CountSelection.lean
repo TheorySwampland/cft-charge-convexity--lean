@@ -1,4 +1,9 @@
-import Mathlib.Algebra.BigOperators.Fin
+/- Apache-2.0. Only the module header has been adapted. See vendor/README.md. -/
+module
+
+public import Mathlib.Algebra.BigOperators.Fin
+
+@[expose] public section
 
 /-! # Count Selection -/
 

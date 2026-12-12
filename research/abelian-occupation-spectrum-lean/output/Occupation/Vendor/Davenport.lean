@@ -3,11 +3,15 @@ Adapted from Google DeepMind PaperLib (Apache-2.0), commit
 6fbdced1be1cb1154052f19f5ca64052e32dc819.
 See vendor/deepmind/LICENSE and vendor/README.md.
 Only the path to IsMinimalZeroSumSeq.le_card is retained.
-Added a namespace and pruned imports and unrelated declarations.
+Added a namespace, pruned imports and replaced one deprecated iff by its reverse.
 -/
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fintype.Pigeonhole
+module
+
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fintype.Pigeonhole
+
+@[expose] public section
 
 namespace Occupation.Davenport
 section ZeroSumMonoid
@@ -62,7 +66,7 @@ theorem IsZeroSumSeq.splitsIntoTwoZeroSumSubseqs_iff_exists_ne_univ {n : ℕ} {a
     have hdisj : Disjoint I I₂ := disjoint_sdiff_self_right
     have hunion : I ∪ I₂ = Finset.univ := Finset.union_sdiff_of_subset (Finset.subset_univ I)
     have hne₂ : I₂.Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty, ne_eq, Finset.sdiff_eq_empty_iff_subset]
+      rw [← Finset.ne_empty_iff_nonempty, ne_eq, Finset.sdiff_eq_empty_iff_subset]
       exact fun hsub ↦ hne_univ (Finset.eq_univ_of_forall fun i ↦ hsub (Finset.mem_univ i))
     have hsum₂ : ∑ i ∈ I₂, a i = 0 := by
       have htot : ∑ i ∈ I, a i + ∑ i ∈ I₂, a i = ∑ i, a i := by
