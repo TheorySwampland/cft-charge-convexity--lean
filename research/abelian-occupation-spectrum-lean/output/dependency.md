@@ -17,4 +17,4 @@ The only direct Lake dependency is Mathlib. The [manifest](lake-manifest.json) p
 
 ## Included source
 
-The four source extracts from three projects under [Occupation/Vendor](Occupation/Vendor/) are distributed with the upstream license texts and modification notes in [vendor](vendor/README.md). The remaining local work has no new public license assigned here. The original research material in the enclosing unit is separate from the Lean package. This package contains no downloaded build cache.
+The four core extracts under [Occupation/Vendor](Occupation/Vendor/) and one optional [PaperLib extract](Occupation/Interval/Discrete.lean) come from three projects. They are distributed with the upstream license texts and modification notes in [vendor](vendor/README.md). The remaining local work has no new public license assigned here. The original research material in the enclosing unit is separate from the Lean package. This package contains no downloaded build cache.

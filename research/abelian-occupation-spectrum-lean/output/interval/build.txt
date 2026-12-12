@@ -1,0 +1,3 @@
+✔ [5675/5678] Built Occupation.Interval.Effective (1.1s)
+✔ [5677/5678] Built Occupation.Interval (778ms)
+Build completed successfully (5678 jobs).

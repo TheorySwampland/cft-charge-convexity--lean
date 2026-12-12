@@ -8,6 +8,8 @@ This directory is self-contained apart from the pinned Lean and Mathlib dependen
 
 [最小普适单位与带符号尖锐界](uniform.zh.md) · [Uniform units and sharpness](uniform.en.md)
 
+[逐剩余类凸性补充](interval/result.zh.md) · [Convexity on charge progressions](interval/result.en.md) · [Supplemental audit](interval/README.md)
+
 ## Entry point
 
 | Declaration | Main result |
@@ -43,6 +45,8 @@ If an exact Mathlib checkout with its dependencies and compiled cache already ex
 The [audit transcript](audit/lean.txt) records the elaborated types with implicit and instance parameters, key definitions, `#print axioms` and eight executable evaluations. The audit rejects any dependency outside `propext`, `Classical.choice` and `Quot.sound` in the imported project inventory. Numerical evaluations illustrate the definitions. The proofs do not take those evaluations as inputs.
 
 The [incremental build](audit/build.txt) and [audit](audit/lean.txt) both exited successfully. The audit covered 1,021 declarations in 40 project modules with 86 explicit type checks and 95 named axiom reports. The [earlier transcript](audit/core.txt) covers the core checkpoint before the sharp multiplier supplement. To check file integrity from this directory use `shasum -a 256 -c audit/SHA256` or `uv run --no-project python script/record.py`. These check the source and evidence files against the recorded digests. Proof verification uses the Lean commands above.
+
+The optional [charge progression supplement](interval/README.md) imports the core results it uses through a separate entry. Build it with `lake build +Occupation.Interval` and check it with `lake env lean -j1 interval/Audit.lean`. Its [separate log](interval/lean.txt) adds 8 modules and 131 declarations. The two audit inventories cover 48 distinct modules and 1,152 declarations in total. The supplement uses the same dependency pins and has one more attributed PaperLib extract.
 
 ## Interpretation
 

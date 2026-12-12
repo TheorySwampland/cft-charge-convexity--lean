@@ -1,0 +1,184 @@
+def Occupation.Interval.IsDiscreteConvex.{u_1} : {M : Type u_1} →
+  [AddCommMonoid M] → [PartialOrder M] → (ℕ → M) → Prop :=
+fun {M : Type u_1} [AddCommMonoid M] [PartialOrder M] (g : ℕ → M) => ∀ (k : ℕ), g (k + 1) + g (k + 1) ≤ g (k + 2) + g k
+structure Occupation.Interval.OnResidues (S : ℤ → Set ℝ) (k : ℕ) : Prop
+number of parameters: 2
+fields:
+  Occupation.Interval.OnResidues.lattice : OnLattice S k
+  Occupation.Interval.OnResidues.occupied : ∀ (q : ℤ), (S q).Nonempty → ∀ (n : ℕ), (S (q + ↑(n * k))).Nonempty
+  Occupation.Interval.OnResidues.compare : ∀ (q : ℤ),
+      (S q).Nonempty →
+        ∀ (m n : ℕ), sInf (S (q + ↑(m * k))) + sInf (S (q + ↑(n * k))) ≤ sInf (S q) + sInf (S (q + ↑((m + n) * k)))
+constructor:
+  Occupation.Interval.OnResidues.mk {S : ℤ → Set ℝ} {k : ℕ} (lattice : OnLattice S k)
+    (occupied : ∀ (q : ℤ), (S q).Nonempty → ∀ (n : ℕ), (S (q + ↑(n * k))).Nonempty)
+    (compare :
+      ∀ (q : ℤ),
+        (S q).Nonempty →
+          ∀ (m n : ℕ), sInf (S (q + ↑(m * k))) + sInf (S (q + ↑(n * k))) ≤ sInf (S q) + sInf (S (q + ↑((m + n) * k)))) :
+    Interval.OnResidues S k
+@[reducible] def Occupation.Interval.Slot.{u_1} : Type u_1 → Type u_1 :=
+fun (I : Type u_1) => I ⊕ I ⊕ I
+def Occupation.Interval.left.{u_1} : {I : Type u_1} → (Interval.Slot I → ℕ) →+ I → ℕ :=
+fun {I : Type u_1} =>
+  { toFun := fun (u : Interval.Slot I → ℕ) (i : I) => u (Sum.inl i) + u (Sum.inr (Sum.inl i)), map_zero' := ⋯,
+    map_add' := ⋯ }
+def Occupation.Interval.right.{u_1} : {I : Type u_1} → (Interval.Slot I → ℕ) →+ I → ℕ :=
+fun {I : Type u_1} =>
+  { toFun := fun (u : Interval.Slot I → ℕ) (i : I) => u (Sum.inl i) + u (Sum.inr (Sum.inr i)), map_zero' := ⋯,
+    map_add' := ⋯ }
+def Occupation.Interval.pack.{u_1} : {I : Type u_1} → (I → ℕ) → (I → ℕ) → Interval.Slot I → ℕ :=
+fun {I : Type u_1} (x y : I → ℕ) =>
+  Sum.elim (fun (i : I) => min (x i) (y i)) (Sum.elim (fun (i : I) => x i - y i) fun (i : I) => y i - x i)
+def Occupation.Interval.doubled.{u_1, u_2} : {I : Type u_1} →
+  {A : Type u_2} → [inst : AddCommGroup A] → ((I → ℕ) →+ A) → (Interval.Slot I → ℕ) →+ A × A :=
+fun {I : Type u_1} {A : Type u_2} [AddCommGroup A] (χ : (I → ℕ) →+ A) =>
+  (χ.comp Interval.left).prod (χ.comp Interval.right)
+@[reducible] def Occupation.Interval.Triple.{u_1, u_2} : {I : Type u_1} →
+  {A : Type u_2} → [inst : AddCommGroup A] → ((I → ℕ) →+ A) → AddSubmonoid (Interval.Slot I → ℕ) :=
+fun {I : Type u_1} {A : Type u_2} [AddCommGroup A] (χ : (I → ℕ) →+ A) => Kernel (Interval.doubled χ)
+def Occupation.Interval.encode.{u_1, u_2} : {I : Type u_1} →
+  {A : Type u_2} → [inst : AddCommGroup A] → (χ : (I → ℕ) →+ A) → ↥(Kernel χ) → ↥(Kernel χ) → ↥(Interval.Triple χ) :=
+fun {I : Type u_1} {A : Type u_2} [AddCommGroup A] (χ : (I → ℕ) →+ A) (x y : ↥(Kernel χ)) => ⟨Interval.pack ↑x ↑y, ⋯⟩
+def Occupation.Interval.delta.{u_1, u_2} : {I : Type u_1} →
+  {A : Type u_2} → [inst : AddCommGroup A] → (χ : (I → ℕ) →+ A) → (↥(Kernel χ) →+ ℤ) → ↥(Interval.Triple χ) →+ ℤ :=
+fun {I : Type u_1} {A : Type u_2} [AddCommGroup A] (χ : (I → ℕ) →+ A) (Q : ↥(Kernel χ) →+ ℤ) =>
+  Q.comp (Interval.first χ) - Q.comp (Interval.second χ)
+def Occupation.Interval.equations.{u_1, u_2} : {I : Type u_1} →
+  {T : Type u_2} →
+    [inst : AddCommGroup T] →
+      {d : ℕ} → ((I → ℕ) →+ T × (Fin d → ℤ)) → (Interval.Slot I → ℕ) →+ (T × T) × (Fin (d + d) → ℤ) :=
+fun {I : Type u_1} {T : Type u_2} [AddCommGroup T] {d : ℕ} (χ : (I → ℕ) →+ T × (Fin d → ℤ)) =>
+  Interval.join.comp (Interval.doubled χ)
+def Occupation.Interval.computedStep.{u_1, u_2} : {I : Type u_1} →
+  {T : Type u_2} →
+    [inst : AddCommGroup T] →
+      {d : ℕ} →
+        [Fintype I] →
+          [DecidableEq I] → [Fintype T] → [DecidableEq T] → (χ : (I → ℕ) →+ T × (Fin d → ℤ)) → (↥(Kernel χ) →+ ℤ) → ℕ :=
+fun {I : Type u_1} {T : Type u_2} [AddCommGroup T] {d : ℕ} [Fintype I] [DecidableEq I] [Fintype T] [DecidableEq T]
+    (χ : (I → ℕ) →+ T × (Fin d → ℤ)) (Q : ↥(Kernel χ) →+ ℤ) =>
+  absoluteUnit (magnitudes (Interval.delta χ Q) (Interval.generators χ))
+def Occupation.Interval.Limit.cost : ℕ → ℝ :=
+fun (n : ℕ) => if n = 0 then 0 else 2 * ↑n - 1 - (↑n)⁻¹
+def Occupation.Interval.Limit.factor : ℤ → ℝ :=
+fun (x : ℤ) => Interval.Limit.cost x.natAbs
+def Occupation.Interval.Limit.single : ℤ → Set ℝ :=
+convolution (fun (x : Unit) => 1) fun (x : Unit) => Interval.Limit.factor
+@Interval.isDiscreteConvex_iff_monotone_sub : ∀ {G : Type u_1} [inst : AddCommGroup G] [inst_1 : PartialOrder G]
+  [IsOrderedAddMonoid G] {g : ℕ → G}, Interval.IsDiscreteConvex g ↔ Monotone fun (k : ℕ) => g (k + 1) - g k
+@Interval.IsDiscreteConvex.add_le_add_of_lt : ∀ {G : Type u_1} [inst : AddCommGroup G] [inst_1 : PartialOrder G]
+  [IsOrderedAddMonoid G] {g : ℕ → G},
+  Interval.IsDiscreteConvex g → ∀ {a b : ℕ}, a < b → g (a + 1) + g (b - 1) ≤ g a + g b
+Interval.ground_convex : ∀ (s : Statistic) {e : ℕ → ℝ}, Monotone e → Interval.IsDiscreteConvex (s.ground e)
+@Interval.balance : ∀ {g : ℕ → ℝ},
+  Interval.IsDiscreteConvex g → ∀ (r a b : ℕ), g (r + a) + g (r + b) ≤ g r + g (r + a + b)
+@Interval.mix_charge : ∀ {I : Type u_1} {A : Type u_2} [inst : AddCommGroup A] {χ : (I → ℕ) →+ A} (Q : ↥(Kernel χ) →+ ℤ)
+  {x y : ↥(Kernel χ)} {u v : ↥(Interval.Triple χ)},
+  u + v = Interval.encode χ x y → Q (Interval.mix χ u v) = Q y + (Interval.delta χ Q) u
+@Interval.mix_energy : ∀ {I : Type u_1} {A : Type u_2} [inst : AddCommGroup A] {χ : (I → ℕ) →+ A} {x y : ↥(Kernel χ)}
+  {u v : ↥(Interval.Triple χ)} [inst_1 : Fintype I] (σ : I → Statistic) (e : I → ℕ → ℝ),
+  (∀ (i : I), Monotone (e i)) →
+    u + v = Interval.encode χ x y →
+      labelEnergy σ χ e (Interval.mix χ u v) + labelEnergy σ χ e (Interval.mix χ v u) ≤
+        labelEnergy σ χ e x + labelEnergy σ χ e y
+@Interval.splits_original : ∀ {I : Type u_1} {A : Type u_2} [inst : AddCommGroup A] {χ : (I → ℕ) →+ A}
+  (Q : ↥(Kernel χ) →+ ℤ) {k : ℕ}, SplitsAt (Interval.delta χ Q) k → SplitsAt Q k
+@Interval.OnResidues.forward : ∀ {S : ℤ → Set ℝ} {k : ℕ},
+  Interval.OnResidues S k →
+    ∀ (q : ℤ), (S q).Nonempty → Monotone fun (n : ℕ) => sInf (S (q + ↑((n + 1) * k))) - sInf (S (q + ↑(n * k)))
+@Interval.splits_magnitude : ∀ {Γ : Type u_1} [inst : AddCommMonoid Γ] {s : Finset Γ},
+  Generates s → ∀ (Q : Γ →+ ℤ) {M : ℕ}, max 1 ((magnitudes Q s).card - 2) ≤ M → SplitsAt Q (M * (magnitudes Q s).lcm id)
+@Interval.of_difference : ∀ {I : Type u_1} {A : Type u_2} [inst : Fintype I] [inst_1 : AddCommGroup A]
+  (σ : I → Statistic) (χ : (I → ℕ) →+ A) (Q : ↥(Kernel χ) →+ ℤ) (e : I → ℕ → ℝ),
+  (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : I), Monotone (e i)) →
+      (∃ (x : ↥(Kernel χ)), 0 < Q x) →
+        ∀ {k : ℕ}, SplitsAt (Interval.delta χ Q) k → Interval.OnResidues (Occupation.spectrum σ χ Q e) k
+@Interval.intervalSpectrum : ∀ {I : Type u_1} {A : Type u_2} [inst : Fintype I] [inst_1 : AddCommGroup A]
+  (σ : I → Statistic) (χ : (I → ℕ) →+ A) (Q : ↥(Kernel χ) →+ ℤ) (e : I → ℕ → ℝ),
+  (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : I), Monotone (e i)) →
+      (∃ (x : ↥(Kernel χ)), 0 < Q x) →
+        (∃ (s : Finset ↥(Interval.Triple χ)), Generates s) ∧
+          ∀ (s : Finset ↥(Interval.Triple χ)),
+            Generates s →
+              Interval.OnResidues (Occupation.spectrum σ χ Q e) (absoluteUnit (magnitudes (Interval.delta χ Q) s))
+@Interval.searchedStep : ∀ {I : Type u_1} {A : Type u_2} [inst : Fintype I] [inst_1 : AddCommGroup A]
+  (σ : I → Statistic) (χ : (I → ℕ) →+ A) (Q : ↥(Kernel χ) →+ ℤ) (e : I → ℕ → ℝ),
+  (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : I), Monotone (e i)) →
+      (∃ (x : ↥(Kernel χ)), 0 < Q x) →
+        ∀ [inst_2 : DecidableEq I] [inst_3 : DecidableEq A] {s : Finset ↥(Interval.Triple χ)},
+          Generates s →
+            Interval.OnResidues (Occupation.spectrum σ χ Q e)
+              (Uniform.leastUnit (Interval.doubled χ) (Interval.delta χ Q) s)
+@Interval.generates : ∀ {I : Type u_1} {T : Type u_2} [inst : AddCommGroup T] {d : ℕ} [inst_1 : Fintype I]
+  [inst_2 : DecidableEq I] [inst_3 : Fintype T] [inst_4 : DecidableEq T] (χ : (I → ℕ) →+ T × (Fin d → ℤ)),
+  Generates (Interval.generators χ)
+@Interval.effective : ∀ {I : Type u_1} {T : Type u_2} [inst : AddCommGroup T] {d : ℕ} [inst_1 : Fintype I]
+  [inst_2 : DecidableEq I] [inst_3 : Fintype T] [inst_4 : DecidableEq T] (χ : (I → ℕ) →+ T × (Fin d → ℤ))
+  (Q : ↥(Kernel χ) →+ ℤ) (σ : I → Statistic) (e : I → ℕ → ℝ),
+  (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : I), Monotone (e i)) →
+      (∃ (x : ↥(Kernel χ)), 0 < Q x) → Interval.OnResidues (Occupation.spectrum σ χ Q e) (Interval.computedStep χ Q)
+@Interval.presented : ∀ {I : Type u_1} {T : Type u_2} [inst : AddCommGroup T] {d : ℕ} [inst_1 : Fintype I]
+  [inst_2 : DecidableEq I] [inst_3 : Fintype T] [inst_4 : DecidableEq T] (χ : (I → ℕ) →+ T × (Fin d → ℤ))
+  (Q : ↥(Kernel χ) →+ ℤ) {K : Type u_3} [inst_5 : Group K] (κ : I → K →* Circle)
+  (hχ : ∀ (x : I → ℕ), χ x = 0 ↔ (Projection.constraint κ) x = 0) (R : ↥(Kernel (Projection.constraint κ)) →+ ℤ),
+  (∀ (x : I → ℕ) (h : χ x = 0), Q ⟨x, h⟩ = R ⟨x, ⋯⟩) →
+    ∀ (σ : I → Statistic) (e : I → ℕ → ℝ),
+      (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+        (∀ (i : I), Monotone (e i)) →
+          (∃ (x : ↥(Kernel χ)), 0 < Q x) →
+            Interval.OnResidues (Projection.fixedSpectrum σ κ R e) (Interval.computedStep χ Q)
+@Interval.independent : ∀ {I : Type u_1} [inst : DecidableEq I] [inst_1 : Fintype I] (σ : I → Statistic)
+  (Q : (I → ℕ) →+ ℤ) (e : I → ℕ → ℝ),
+  (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+    (∀ (i : I), Monotone (e i)) →
+      (∃ (x : I → ℕ), 0 < Q x) →
+        ∀ {M : ℕ},
+          max 1 ((magnitudes Q (particles I)).card - 2) ≤ M →
+            Interval.OnResidues (Occupation.spectrum σ (Signed.unrestricted I) (Signed.restricted Q) e)
+              (M * (magnitudes Q (particles I)).lcm id)
+@Interval.paired_with : ∀ {I : Type u_1} [inst : Fintype I] (σ : I → Statistic) (e : I → ℕ → ℝ) (a : I → ℤ),
+  (∃ (i : I), a i ≠ 0) →
+    (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+      (∀ (i : I), Monotone (e i)) →
+        ∀ {M : ℕ},
+          max 1 ((Finset.image (fun (i : I) => (a i).natAbs) (charged a)).card - 2) ≤ M →
+            Interval.OnResidues (Free.raw σ e a) (M * (Finset.image (fun (i : I) => (a i).natAbs) (charged a)).lcm id)
+@Interval.paired : ∀ {I : Type u_1} [inst : Fintype I] (σ : I → Statistic) (e : I → ℕ → ℝ) (a : I → ℤ),
+  (∃ (i : I), a i ≠ 0) →
+    (∀ (i : I) (j : ℕ), 0 ≤ e i j) → (∀ (i : I), Monotone (e i)) → Interval.OnResidues (Free.raw σ e a) (reducedUnit a)
+@Interval.convexConvolution : ∀ {I : Type u_1} [inst : Fintype I] (a : I → ℤ) (f : I → ℤ → ℝ),
+  (∃ (i : I), a i ≠ 0) →
+    (∀ (i : I), StrongFactor (f i)) →
+      (∀ (i : I), Interval.IsDiscreteConvex fun (n : ℕ) => f i ↑n) →
+        Interval.OnResidues (convolution a f) (reducedUnit a)
+Interval.Limit.strong : StrongFactor Interval.Limit.factor
+Interval.Limit.no_step : OnLattice Interval.Limit.single 1 ∧ ∀ (k : ℕ), ¬Interval.OnResidues Interval.Limit.single k
+'Occupation.Interval.isDiscreteConvex_iff_monotone_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.IsDiscreteConvex.add_le_add_of_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.ground_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.mix_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.mix_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.splits_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.OnResidues.forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.splits_magnitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.of_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.intervalSpectrum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.searchedStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.generates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.effective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.presented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.paired_with' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.paired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.convexConvolution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.Limit.strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Interval.Limit.no_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 131 declarations from 8 Occupation.Interval modules
+("parity step", 4)
+("paired step", 6)

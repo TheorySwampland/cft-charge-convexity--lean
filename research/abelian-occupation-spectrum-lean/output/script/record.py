@@ -9,6 +9,8 @@ parser.add_argument("--write", action="store_true", help="save a new manifest af
 options = parser.parse_args()
 files = [*root.glob("*.lean"), *(root / "Occupation").rglob("*.lean"),
          root / "lakefile.toml", root / "lake-manifest.json",
+         *(root / "interval").glob("*.lean"), *(root / "interval").glob("*.txt"),
+         *(root / "interval").glob("*.md"),
          *root.glob("*.md"), root / "vendor/README.md",
          root / "lean-toolchain", *(root / "vendor").rglob("LICENSE"),
          *(root / "audit").glob("*.txt"), *(root / "script").glob("*.py")]

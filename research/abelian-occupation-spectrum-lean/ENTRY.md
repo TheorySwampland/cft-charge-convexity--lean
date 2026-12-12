@@ -1,4 +1,6 @@
-# Lean 形式化
+# 阿贝尔荷约束下的占据谱与有符号加权卷积
+
+[工程与恢复说明](output/README.md) · [中文主定理](output/result.zh.md) · [最小普适单位](output/uniform.zh.md) · [逐剩余类凸性](output/interval/result.zh.md) · [证明映射](output/map.md) · [核验状态](work/STATE.md)
 
 ## 任务
 
@@ -28,3 +30,7 @@
 正式项目放在 [output/](output/)，交付前确认构建通过。随附必要源码、第三方代码出处与许可、工具链和依赖版本及独立恢复说明。原稿、陈述和采用版本保存在 [input/](input/)。
 
 保留主定理完整 Lean 类型，含隐式参数与类型类参数。列明自定义概念、假设、与原稿的对应关系和实际公理依赖。由 Owner 核对陈述，由 Lean 核验源码。
+
+### 恢复入口
+
+稿件采用的主入口固定于本仓 `7391981292ad284694132e6e622af849b16a138d` 的本单元 `output/`。该版 40 模块、1021 个声明的[核验日志](output/audit/lean.txt)保留不变。后续增加[可选入口](output/Occupation/Interval.lean)，其 8 模块、131 个声明的[独立日志](output/interval/lean.txt)单列。两组证明共享工具链与 Mathlib。无需把缓存纳入源码包。

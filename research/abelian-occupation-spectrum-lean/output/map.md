@@ -32,6 +32,8 @@
 | Paired weights | [Paired](Occupation/Uniform/Paired.lean) `Uniform.Paired.lcm_dvd`, `Uniform.sharp_uniform` | 固定权表后分类全部普适单位 · Classification over all units at fixed weights |
 | Independent signed species | [Free](Occupation/Signed/Free.lean) `Signed.lcm_dvd`, [Box](Occupation/Signed/Box.lean) `Signed.Family.outside`, [Tower](Occupation/Signed/Tower.lean) `low`, `high`, [Optimal](Occupation/Signed/Optimal.lean) `Signed.sharp_positive` | 只计正荷的乘数界可达 · Sharp multiplier counting positive values alone |
 
+定理七的差荷辅助核、一阶差分、逐剩余类不等式及强因子的适用边界另列于[补充映射](interval/README.md)。The supplemental map also records the precise univariate convexity extract and its audit.
+
 ## 归属 · Attribution
 
 **定性子格。** 从任一有限表示 $\mathbb N^s\to\Gamma$ 拉回条件 $Q\ge0$，得到有理多面锥内的格点。由 [Gordan 引理](https://www.home.uni-osnabrueck.de/wbruns/brunsw/Sedano.pdf#page=23) 取像，非负次子幺半群有限生成。其幺半群代数按荷分级。[Stacks Project 引理 10.56.2](https://stacks.math.columbia.edu/tag/0EGH) 给出充分可除的 Veronese 子代数在零次部分上由一次元生成。比较单项式基即可分解任意指定的正倍数标签，零次项并入余部。再取正荷的公倍数确保占据。这里概述经典推论，Lean 源码直接证明定量分块。
@@ -48,7 +50,7 @@
 
 **带符号的容量族。** 定理六的正权和容量已有 [Muller–Paemurru 定理 8.8](https://arxiv.org/pdf/2510.03036v2#page=41)。本地对负一荷、同一能谱排除所有较小乘数、最小普适单位另作证明。Theorem 6 uses the positive weights and capacities of Theorem 8.8 there. The extra species, energy estimates and simultaneous quantifier enter the spectral argument.
 
-**纤维分解与周期性。** 整数矩阵纤维的 Minkowski 分解见 [Eisenschmidt–Hemmecke–Köppe](https://arxiv.org/abs/0704.2708)。[Ligthart 命题 7 与定理 1](https://arxiv.org/pdf/2606.30330v2#page=7) 已将对列变号封闭的矩阵族的整数分解性质与所有偏移、可分凸目标的直线凸性联系，并给出周期凸性定理。此处定理五固定一个核与一条荷，判定从零开始的全正倍数超可加性。它用正且发散的费米谱给必要性，并计算该量词下的最小单位。The cited integer-programming results address Minkowski decomposition of fibers and periodic convexity for separable convex costs. Theorem 5 treats a fixed kernel and grading, tests superadditivity on the positive ray via strictly positive divergent modes and minimizes that uniform unit. No priority claim is intended.
+**纤维分解与周期性。** 整数矩阵纤维的 Minkowski 分解见 [Eisenschmidt–Hemmecke–Köppe](https://arxiv.org/abs/0704.2708)。[Ligthart 命题 7 与定理 1](https://arxiv.org/pdf/2606.30330v2#page=7) 已将对列变号封闭的矩阵族的整数分解性质与所有偏移、可分凸目标的直线凸性联系，并给出周期凸性定理。该文观察 5、引理 6 与命题 7 的证明还分别使用保持符号的差分解及可取无穷值的盒指示函数。此处定理五固定一个核与一条荷，判定从零开始的全正倍数超可加性。它用正且发散的费米谱给必要性，并计算该量词下的最小单位。The cited integer-programming results address Minkowski decomposition of fibers and periodic convexity for separable convex costs. Theorem 5 treats a fixed kernel and grading, tests superadditivity on the positive ray via strictly positive divergent modes and minimizes that uniform unit. No priority claim is intended.
 
 **本地增量。** 旧稿给因子数版本与两条边界，紧群稿把分块用于带荷标签且按不同正值计数，独立复核指定阿贝尔核与正负占据换元。本次实现把分块、最小化、生成、实际固定子空间与联合本征向量接成 Lean 证明，另给出无强制增长时的取小和有显式表示时的生成系算法。复用的外部声明与修改见[来源记录](vendor/README.md)。定理四确定的是公倍数乘数，定理五的最小性须保留普适量词。未声称每一固定谱任意单位的最优性、一般分块的首创性或全题解答。
 

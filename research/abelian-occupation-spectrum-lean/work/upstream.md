@@ -14,9 +14,14 @@
 
 * 另核对了 [Mathlib 后续提交](https://github.com/leanprover-community/mathlib4/blob/6b0789bdeca4439e9192d3df66ab39fc02d7494d/Mathlib/GroupTheory/Finiteness.lean) 的消去子幺半群定理及模块索引，所用接口已在本机的锁定版中，未换版本。[Toric](https://github.com/YaelDillies/toric/blob/328ab4965e0af3caebc2eac2f89ae81149b157a3/Toric.lean) 使用 Lean 4.37.0-rc1、Mathlib `5bed28c0acadb87aeaa0610e81272ea22480efea`、Apache-2.0。检查导入索引及 FromMonoid，涉及群概形和仿射幺半群，未见本题带符号能量定理。
 * 检查 PaperLib 条目中的二元及分数背包、矩形超可加性和公开检索中的离散卷积条目。二元或连续容量与本例的任意重数、正负整数费米模式占据不同。没有把整数分配的可行性直接当成能量结论。另用有限和逐项不等式的等号条件证明两者在特定能谱上等价。
-* 三个上游项目的四份复用模块均从固定版公开源文件摘取，未导入上游全项目、题面占位符、私有引理或预计算证明证书。Mathlib 直接导入 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`。[依赖及许可](../output/dependency.md)列全部 Lake 锁定版本。[第三方源码记录](../output/vendor/README.md)给出行号和改动。
+* 核心版三个上游项目的四份复用模块均从固定版公开源文件摘取，未导入上游全项目、题面占位符、外部私有库或预计算证明证书。Mathlib 直接导入 `31ce06eaadf4a200c0e1407c5f10953cf606b8f8`。[依赖及许可](../output/dependency.md)列全部 Lake 锁定版本。[第三方源码记录](../output/vendor/README.md)给出行号和改动。
 
 ## 有限判定与尖锐性
 
 * 在同一固定版 PaperLib 中复查 [ZeroSumSubsequence](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Combinatorics/Additive/ZeroSumSubsequence.lean)、[WeightedZeroSum](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Combinatorics/Additive/WeightedZeroSum/Basic.lean)、[SemigroupZeroSum](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Combinatorics/Additive/SemigroupZeroSum.lean) 和 [ZeroSumInvariants](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/GroupTheory/FiniteAbelian/ZeroSumInvariants.lean)。涉及极值、加权子序列和一般半群不变量。这里所需的是带原位置的极小零和长度上界，前述 Davenport 证明即可，再用 Mathlib 的 `ZMod.intCast_zmod_eq_zero_iff_dvd` 和 `Fintype.piFinset` 计算整盒。无需引入其他不变量理论。
 * OpenAI WeightedVeroneseGeneration 以正权单项式为对象，不能直接判定允许负荷或同一核标签有不同分解的情形。未找到可替代上面完整谱判定的三家上游源码。算术族与周期凸性文献见[证明映射](../output/map.md)。零和及 Sylvester–Znám 均沿用已导入并审计的证明。
+
+## 逐剩余类凸性
+
+* 同一 [PaperLib 固定版](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Order/Monotone/DiscreteConvex.lean) 的 `Order/Monotone/DiscreteConvex` 正好给出自然数定义域上的离散凸性与一阶差分等价，以及把两计数向中间移动一步的代价不等式。保留[原文](../input/upstream/DiscreteConvex.lean)，移植四个行段和署名。其偏序交换加法群要求由实数满足，局部私有比较引理也有完整证明体。详见[范围与公理](../output/interval/README.md)。
+* 对照 [GraverBasis](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Optimization/IntegerProgramming/GraverBasis.lean)，实直线上的凸性与整数矩阵增广需要该库特有的矩阵设定。这里在任意阿贝尔约束的两个端点保留共同部分，以差荷逐项拆分。该仓另一份 [DiscreteConvex](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Optimization/Combinatorial/DiscreteConvex.lean) 处理 M 凸性等交换条件。OpenAI 同名 [DiscreteConvexity](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Combinatorics/DiscreteConvexity/Basic.lean) 处理 Talagrand 问题中的 Bernoulli 测度。未直接采用这些库。相关分解和周期凸性已有 [Ligthart 的矩阵结果](https://arxiv.org/pdf/2606.30330v2#page=7)，在双语稿中已区分条件、算法及归属。
