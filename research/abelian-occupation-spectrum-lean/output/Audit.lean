@@ -55,6 +55,27 @@ open Occupation
 #print Occupation.Sharp.Tower.spectrum
 #print Occupation.Sharp.Family.tower
 
+#print Occupation.SplitsAt
+#print Occupation.Uniform.AllModes
+#print Occupation.Uniform.Fermions
+#print Occupation.Uniform.inBox
+#print Occupation.Uniform.test
+#print Occupation.Uniform.obstructions
+#print Occupation.Uniform.barrier
+#print Occupation.Uniform.candidates
+#print Occupation.Uniform.leastUnit
+#print Occupation.Algorithm.optimalUnit
+#print Occupation.Uniform.Paired
+#print Occupation.Uniform.Factors
+#print Occupation.Signed.unrestricted
+#print Occupation.Signed.restricted
+#print Occupation.Signed.Species
+#print Occupation.Signed.Family.weight
+#print Occupation.Signed.Family.charge
+#print Occupation.Signed.Family.cap
+#print Occupation.Signed.Family.box
+#print Occupation.Signed.Family.tower
+
 -- @ keeps instance arguments and implicit parameters visible.
 #check @Occupation.extract
 #check @Occupation.splitLabel
@@ -117,6 +138,33 @@ open Occupation
 #check @Occupation.Sharp.Family.violates
 #check @Occupation.Sharp.Family.threshold
 #check @Occupation.Sharp.sharp_multiplier
+
+#check @Occupation.SplitsAt.split
+#check @Occupation.SplitsAt.onLattice
+#check @Occupation.Uniform.bounded_iff
+#check @Occupation.Uniform.test_iff
+#check @Occupation.Uniform.split_of_barrier
+#check @Occupation.Uniform.all_iff_splits
+#check @Occupation.Uniform.all_iff_fermions
+#check @Occupation.Uniform.test_all
+#check @Occupation.Uniform.obstruction_iff
+#check @Occupation.Uniform.obstruction_fails
+#check @Occupation.Uniform.leastUnit_spec
+#check @Occupation.Uniform.leastUnit_eq
+#check @Occupation.Algorithm.optimalUnit_spec
+#check @Occupation.Projection.fixedSpectrum_presented
+#check @Occupation.Projection.optimalPresented
+#check @Occupation.Example.redundant_generates
+#check @Occupation.Example.redundant_optimum
+#check @Occupation.Uniform.Paired.lcm_dvd
+#check @Occupation.Uniform.sharp_uniform
+#check @Occupation.Signed.lcm_dvd
+#check @Occupation.Signed.Family.mass_box
+#check @Occupation.Signed.Family.outside
+#check @Occupation.Signed.Family.low
+#check @Occupation.Signed.Family.high
+#check @Occupation.Signed.Family.violation
+#check @Occupation.Signed.sharp_positive
 
 -- Explicit transitive dependencies, including the adapted upstream lemmas.
 #print axioms Occupation.extract
@@ -190,6 +238,33 @@ open Occupation
 #print axioms Occupation.Egyptian.exists_isSylvesterEgyptian
 #print axioms Occupation.Egyptian.IsSylvesterEgyptian.pairwise_coprime
 
+#print axioms Occupation.SplitsAt.split
+#print axioms Occupation.SplitsAt.onLattice
+#print axioms Occupation.Uniform.bounded_iff
+#print axioms Occupation.Uniform.test_iff
+#print axioms Occupation.Uniform.split_of_barrier
+#print axioms Occupation.Uniform.all_iff_splits
+#print axioms Occupation.Uniform.all_iff_fermions
+#print axioms Occupation.Uniform.test_all
+#print axioms Occupation.Uniform.obstruction_iff
+#print axioms Occupation.Uniform.obstruction_fails
+#print axioms Occupation.Uniform.leastUnit_spec
+#print axioms Occupation.Uniform.leastUnit_eq
+#print axioms Occupation.Algorithm.optimalUnit_spec
+#print axioms Occupation.Projection.fixedSpectrum_presented
+#print axioms Occupation.Projection.optimalPresented
+#print axioms Occupation.Example.redundant_generates
+#print axioms Occupation.Example.redundant_optimum
+#print axioms Occupation.Uniform.Paired.lcm_dvd
+#print axioms Occupation.Uniform.sharp_uniform
+#print axioms Occupation.Signed.lcm_dvd
+#print axioms Occupation.Signed.Family.mass_box
+#print axioms Occupation.Signed.Family.outside
+#print axioms Occupation.Signed.Family.low
+#print axioms Occupation.Signed.Family.high
+#print axioms Occupation.Signed.Family.violation
+#print axioms Occupation.Signed.sharp_positive
+
 -- Check the imported project's declaration inventory as well as named results.
 open Lean in
 run_cmd do
@@ -216,3 +291,12 @@ open Occupation.Example in
 #eval ("finite", Algorithm.computedUnit parity evenCharge)
 open Occupation.Example in
 #eval ("mixed", Algorithm.computedUnit packed (observed (Kernel packed)))
+open Occupation.Example in
+#eval ("optimum", Algorithm.optimalUnit parity evenCharge)
+open Occupation.Example in
+#eval ("redundant", chargeUnit (weights evenCharge redundant), Uniform.leastUnit parity evenCharge redundant)
+open Occupation.Example in
+#eval ("obstruction", (Uniform.obstructions parity evenCharge (Algorithm.generators parity) 1).image
+  (fun x => x.val 0))
+open Occupation.Example in
+#eval ("mixed optimum", Algorithm.optimalUnit packed (observed (Kernel packed)))

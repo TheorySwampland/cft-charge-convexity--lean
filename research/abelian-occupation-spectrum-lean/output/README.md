@@ -6,6 +6,8 @@
 
 This directory is self-contained apart from the pinned Lean and Mathlib dependencies. Every lattice statement includes occupancy of all positive multiples. The result applies to the specified discrete spectra with a genuine diagonal Hilbert-space projection. Extending it to an arbitrary local interacting CFT would require additional theorems identifying the complete joint spectrum. There is no faithful Atlas #93 Comparator target. No Comparator result is claimed.
 
+[最小普适单位与带符号尖锐界](uniform.zh.md) · [Uniform units and sharpness](uniform.en.md)
+
 ## Entry point
 
 | Declaration | Main result |
@@ -19,6 +21,10 @@ This directory is self-contained apart from the pinned Lean and Mathlib dependen
 | `Occupation.Free.freeSpectrum` | Signed convolution from two conjugate towers of actual modes |
 | `Occupation.Capacity.Four.first_lcm_multiple` | Explicit fermionic spectrum that fails at 60 and works at 120 |
 | `Occupation.Sharp.sharp_multiplier` | One fixed system of $t+2$ conjugate fermion pairs works at $ML$ exactly for $M\ge t$, for each $t\ge2$ |
+| `Occupation.Uniform.test_all`, `Occupation.Uniform.obstruction_fails` | Finite test with a positive divergent fermion counterexample on rejection of a positive candidate |
+| `Occupation.Algorithm.optimalUnit_spec`, `Occupation.Projection.optimalPresented` | Least unit valid uniformly over statistics and energies at fixed kernel and charge |
+| `Occupation.Uniform.sharp_uniform` | All uniform units for the paired examples, including the necessary LCM |
+| `Occupation.Signed.sharp_positive` | Sharp positive-count multiplier with an unpaired charge $-1$ |
 | `Occupation.Example.mixed_projection` | A charge integral only after projection, with unit 1 |
 
 ## Reproduction
@@ -34,9 +40,9 @@ lake env lean -j1 Audit.lean
 
 If an exact Mathlib checkout with its dependencies and compiled cache already exists, the optional command `uv run --no-project python script/cache.py <mathlib-directory>` writes a local ignored `.lake/package-overrides.json` after validating the tracked revisions. Then use the last two Lake commands. On the shared research machine use the current single queue from the enclosing unit's entry for each Lean command.
 
-The [audit transcript](audit/lean.txt) records the elaborated types with implicit and instance parameters, key definitions, `#print axioms` and four executable evaluations. The audit rejects any dependency outside `propext`, `Classical.choice` and `Quot.sound` in the imported project inventory. Numerical evaluations illustrate the definitions. The proofs do not take those evaluations as inputs.
+The [audit transcript](audit/lean.txt) records the elaborated types with implicit and instance parameters, key definitions, `#print axioms` and eight executable evaluations. The audit rejects any dependency outside `propext`, `Classical.choice` and `Quot.sound` in the imported project inventory. Numerical evaluations illustrate the definitions. The proofs do not take those evaluations as inputs.
 
-The [incremental build](audit/build.txt) and [audit](audit/lean.txt) both exited successfully. The audit covered 844 declarations in 30 project modules with 60 explicit type checks and 69 named axiom reports. The [earlier transcript](audit/core.txt) covers the core checkpoint before the sharp multiplier supplement. To check file integrity from this directory use `shasum -a 256 -c audit/SHA256` or `uv run --no-project python script/record.py`. These check the source and evidence files against the recorded digests. Proof verification uses the Lean commands above.
+The [incremental build](audit/build.txt) and [audit](audit/lean.txt) both exited successfully. The audit covered 1,021 declarations in 40 project modules with 86 explicit type checks and 95 named axiom reports. The [earlier transcript](audit/core.txt) covers the core checkpoint before the sharp multiplier supplement. To check file integrity from this directory use `shasum -a 256 -c audit/SHA256` or `uv run --no-project python script/record.py`. These check the source and evidence files against the recorded digests. Proof verification uses the Lean commands above.
 
 ## Interpretation
 

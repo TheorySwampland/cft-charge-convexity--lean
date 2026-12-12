@@ -185,6 +185,111 @@ fun {t : ℕ} (F : Sharp.Family t) =>
   { weight := F.weight, base := F.scale, cap := F.cap,
     penalty := fun (i : Sharp.Species t) => if i = Sharp.Family.special t then 1 else F.scale,
     limit := F.expand (t - 1), weight_pos := ⋯, base_pos := ⋯ }
+def Occupation.SplitsAt.{u_1} : {Γ : Type u_1} → [inst : AddCommMonoid Γ] → (Γ →+ ℤ) → ℕ → Prop :=
+fun {Γ : Type u_1} [AddCommMonoid Γ] (Q : Γ →+ ℤ) (k : ℕ) =>
+  0 < k ∧ ∀ (x : Γ), ↑k ∣ Q x → 0 < Q x → ∃ (y : Γ) (z : Γ), y + z = x ∧ Q y = ↑k
+def Occupation.Uniform.AllModes.{u_2, u_3} : {I : Type u_2} →
+  {A : Type u_3} → [Fintype I] → [inst : AddCommGroup A] → (χ : (I → ℕ) →+ A) → (↥(Kernel χ) →+ ℤ) → ℕ → Prop :=
+fun {I : Type u_2} {A : Type u_3} [Fintype I] [AddCommGroup A] (χ : (I → ℕ) →+ A) (Q : ↥(Kernel χ) →+ ℤ) (k : ℕ) =>
+  ∀ (σ : I → Statistic) (e : I → ℕ → ℝ),
+    (∀ (i : I) (j : ℕ), 0 ≤ e i j) → (∀ (i : I), Monotone (e i)) → OnLattice (Occupation.spectrum σ χ Q e) k
+def Occupation.Uniform.Fermions.{u_2, u_3} : {I : Type u_2} →
+  {A : Type u_3} → [Fintype I] → [inst : AddCommGroup A] → (χ : (I → ℕ) →+ A) → (↥(Kernel χ) →+ ℤ) → ℕ → Prop :=
+fun {I : Type u_2} {A : Type u_3} [Fintype I] [AddCommGroup A] (χ : (I → ℕ) →+ A) (Q : ↥(Kernel χ) →+ ℤ) (k : ℕ) =>
+  ∀ (e : I → ℕ → ℝ),
+    (∀ (i : I) (j : ℕ), 0 < e i j) →
+      (∀ (i : I), Monotone (e i)) →
+        (∀ (i : I), Filter.Tendsto (e i) Filter.atTop Filter.atTop) →
+          OnLattice (Occupation.spectrum (fun (x : I) => Statistic.fermion) χ Q e) k
+def Occupation.Uniform.inBox.{u_1, u_2} : {I : Type u_1} →
+  {A : Type u_2} →
+    [Fintype I] →
+      [DecidableEq I] →
+        [inst : AddCommGroup A] → [DecidableEq A] → (χ : (I → ℕ) →+ A) → (↥(Kernel χ) →+ ℤ) → ℕ → ↥(Kernel χ) → Bool :=
+fun {I : Type u_1} {A : Type u_2} [Fintype I] [DecidableEq I] [AddCommGroup A] [DecidableEq A] (χ : (I → ℕ) →+ A)
+    (Q : ↥(Kernel χ) →+ ℤ) (k : ℕ) (x : ↥(Kernel χ)) =>
+  have b := Fintype.piFinset fun (i : I) => Finset.range (↑x i + 1);
+  decide {y ∈ b | (if h : χ y = 0 then decide (Q ⟨y, h⟩ = ↑k) else false) = true}.Nonempty
+def Occupation.Uniform.test.{u_1, u_2} : {I : Type u_1} →
+  {A : Type u_2} →
+    [Fintype I] →
+      [DecidableEq I] →
+        [inst : AddCommGroup A] →
+          [DecidableEq A] → (χ : (I → ℕ) →+ A) → (↥(Kernel χ) →+ ℤ) → Finset ↥(Kernel χ) → ℕ → Bool :=
+fun {I : Type u_1} {A : Type u_2} [Fintype I] [DecidableEq I] [AddCommGroup A] [DecidableEq A] (χ : (I → ℕ) →+ A)
+    (Q : ↥(Kernel χ) →+ ℤ) (s : Finset ↥(Kernel χ)) (k : ℕ) =>
+  decide (0 < k ∧ ∀ x ∈ Algorithm.sums s k, ↑k ∣ Q x → 0 < Q x → Uniform.inBox χ Q k x = true)
+def Occupation.Uniform.obstructions.{u_1, u_2} : {I : Type u_1} →
+  {A : Type u_2} →
+    [Fintype I] →
+      [DecidableEq I] →
+        [inst : AddCommGroup A] →
+          [DecidableEq A] → (χ : (I → ℕ) →+ A) → (↥(Kernel χ) →+ ℤ) → Finset ↥(Kernel χ) → ℕ → Finset ↥(Kernel χ) :=
+fun {I : Type u_1} {A : Type u_2} [Fintype I] [DecidableEq I] [AddCommGroup A] [DecidableEq A] (χ : (I → ℕ) →+ A)
+    (Q : ↥(Kernel χ) →+ ℤ) (s : Finset ↥(Kernel χ)) (k : ℕ) =>
+  {x ∈ Algorithm.sums s k | ↑k ∣ Q x ∧ 0 < Q x ∧ Uniform.inBox χ Q k x = false}
+def Occupation.Uniform.barrier.{u_1} : {I : Type u_1} → [Fintype I] → (I → ℕ) → Sharp.Tower I :=
+fun {I : Type u_1} [Fintype I] (x : I → ℕ) =>
+  { weight := fun (x : I) => 1, base := 1, cap := x, penalty := fun (x_1 : I) => Uniform.size x + 1, limit := x,
+    weight_pos := ⋯, base_pos := Nat.zero_lt_one }
+def Occupation.Uniform.candidates.{u_1, u_2} : {I : Type u_1} →
+  {A : Type u_2} →
+    [Fintype I] →
+      [DecidableEq I] →
+        [inst : AddCommGroup A] →
+          [DecidableEq A] → (χ : (I → ℕ) →+ A) → (↥(Kernel χ) →+ ℤ) → Finset ↥(Kernel χ) → Finset ℕ :=
+fun {I : Type u_1} {A : Type u_2} [Fintype I] [DecidableEq I] [AddCommGroup A] [DecidableEq A] (χ : (I → ℕ) →+ A)
+    (Q : ↥(Kernel χ) →+ ℤ) (s : Finset ↥(Kernel χ)) =>
+  have u := chargeUnit (weights Q s);
+  insert u ({k ∈ Finset.range u | Uniform.test χ Q s k = true})
+def Occupation.Uniform.leastUnit.{u_1, u_2} : {I : Type u_1} →
+  {A : Type u_2} →
+    [Fintype I] →
+      [DecidableEq I] →
+        [inst : AddCommGroup A] → [DecidableEq A] → (χ : (I → ℕ) →+ A) → (↥(Kernel χ) →+ ℤ) → Finset ↥(Kernel χ) → ℕ :=
+fun {I : Type u_1} {A : Type u_2} [Fintype I] [DecidableEq I] [AddCommGroup A] [DecidableEq A] (χ : (I → ℕ) →+ A)
+    (Q : ↥(Kernel χ) →+ ℤ) (s : Finset ↥(Kernel χ)) =>
+  (Uniform.candidates χ Q s).min' ⋯
+def Occupation.Algorithm.optimalUnit.{u_1, u_2} : {I : Type u_1} →
+  {T : Type u_2} →
+    [Fintype I] →
+      [DecidableEq I] →
+        [inst : AddCommGroup T] →
+          [Fintype T] → [DecidableEq T] → {d : ℕ} → (χ : (I → ℕ) →+ T × (Fin d → ℤ)) → (↥(Kernel χ) →+ ℤ) → ℕ :=
+fun {I : Type u_1} {T : Type u_2} [Fintype I] [DecidableEq I] [AddCommGroup T] [Fintype T] [DecidableEq T] {d : ℕ}
+    (χ : (I → ℕ) →+ T × (Fin d → ℤ)) (Q : ↥(Kernel χ) →+ ℤ) =>
+  Uniform.leastUnit χ Q (Algorithm.generators χ)
+def Occupation.Uniform.Paired.{u_1} : {I : Type u_1} → [Fintype I] → (I → ℕ) → ℕ → Prop :=
+fun {I : Type u_1} [Fintype I] (a : I → ℕ) (k : ℕ) =>
+  ∀ (e : I → ℕ → ℝ),
+    (∀ (i : I) (j : ℕ), 0 < e i j) →
+      (∀ (i : I), Monotone (e i)) →
+        (∀ (i : I), Filter.Tendsto (e i) Filter.atTop Filter.atTop) →
+          OnLattice (Free.raw (fun (x : I) => Statistic.fermion) e (Capacity.coefficient a)) k
+def Occupation.Uniform.Factors.{u_1} : {I : Type u_1} → [Fintype I] → (I → ℕ) → ℕ → Prop :=
+fun {I : Type u_1} [Fintype I] (a : I → ℕ) (k : ℕ) =>
+  ∀ (f : I → ℤ → ℝ), (∀ (i : I), StrongFactor (f i)) → OnLattice (convolution (Capacity.coefficient a) f) k
+def Occupation.Signed.unrestricted.{u_2} : (I : Type u_2) → (I → ℕ) →+ ℤ :=
+fun (I : Type u_2) => 0
+def Occupation.Signed.restricted.{u_1} : {I : Type u_1} → ((I → ℕ) →+ ℤ) → ↥(Kernel (Signed.unrestricted I)) →+ ℤ :=
+fun {I : Type u_1} (Q : (I → ℕ) →+ ℤ) => Q.comp (Kernel (Signed.unrestricted I)).subtype
+@[reducible] def Occupation.Signed.Species : ℕ → Type :=
+fun (t : ℕ) => Option (Fin (t + 1))
+def Occupation.Signed.Family.weight : {t : ℕ} → Signed.Family t → Fin (t + 1) → ℕ :=
+fun {t : ℕ} (F : Signed.Family t) (i : Fin (t + 1)) => ∏ j ∈ Finset.univ.erase i, F.d j
+def Occupation.Signed.Family.charge : {t : ℕ} → Signed.Family t → (Signed.Species t → ℕ) →+ ℤ :=
+fun {t : ℕ} (F : Signed.Family t) =>
+  { toFun := fun (x : Signed.Species t → ℕ) => ↑(F.mass x) - ↑(x none), map_zero' := ⋯, map_add' := ⋯ }
+def Occupation.Signed.Family.cap : {t : ℕ} → Signed.Family t → Signed.Species t → ℕ :=
+fun {t : ℕ} (F : Signed.Family t) (i : Signed.Species t) => Option.elim i 1 fun (j : Fin (t + 1)) => F.d j - 1
+def Occupation.Signed.Family.box : {t : ℕ} → Signed.Family t → ℕ → Signed.Species t → ℕ :=
+fun {t : ℕ} (F : Signed.Family t) (B : ℕ) (i : Signed.Species t) =>
+  F.cap i + if i = Signed.Family.special t then B * F.d 0 else 0
+def Occupation.Signed.Family.tower : {t : ℕ} → Signed.Family t → Sharp.Tower (Signed.Species t) :=
+fun {t : ℕ} (F : Signed.Family t) =>
+  { weight := fun (x : Signed.Species t) => 1, base := 1, cap := F.cap,
+    penalty := fun (i : Signed.Species t) => if i = Signed.Family.special t then F.budget else F.budget * (t * F.d 0),
+    limit := F.box (t - 1), weight_pos := ⋯, base_pos := Nat.zero_lt_one }
 @extract : ∀ {ι : Type u_1} (s : Finset ι) (f : ι → ℤ) (W : Finset ℕ),
   W.Nonempty →
     0 ∉ W →
@@ -468,6 +573,124 @@ Sharp.sharp_multiplier : ∀ (t : ℕ),
                                     have n := (t - 1) / M;
                                     0 < n ∧
                                       sInf (S ↑((n + n) * (M * L))) < sInf (S ↑(n * (M * L))) + sInf (S ↑(n * (M * L)))
+@SplitsAt.split : ∀ {Γ : Type u_1} [inst : AddCommMonoid Γ] {Q : Γ →+ ℤ} {k : ℕ},
+  SplitsAt Q k →
+    ∀ (m n : ℕ) (x : Γ), Q x = ↑((m + n) * k) → ∃ (y : Γ) (z : Γ), y + z = x ∧ Q y = ↑(m * k) ∧ Q z = ↑(n * k)
+@SplitsAt.onLattice : ∀ {Γ : Type u_1} [inst : AddCommMonoid Γ] {Q : Γ →+ ℤ} {k : ℕ},
+  SplitsAt Q k →
+    ∀ {s : Finset Γ},
+      Generates s →
+        (∃ (x : Γ), 0 < Q x) →
+          ∀ (E : Γ → ℝ), (∀ (x : Γ), 0 ≤ E x) → (∀ (x y : Γ), E x + E y ≤ E (x + y)) → OnLattice (levels (⇑Q) E) k
+@Uniform.bounded_iff : ∀ {Γ : Type u_1} [inst : AddCommMonoid Γ] [inst_1 : DecidableEq Γ] {s : Finset Γ},
+  Generates s →
+    ∀ (Q : Γ →+ ℤ) {k : ℕ},
+      0 < k → (SplitsAt Q k ↔ ∀ x ∈ Algorithm.sums s k, ↑k ∣ Q x → 0 < Q x → ∃ (y : Γ) (z : Γ), y + z = x ∧ Q y = ↑k)
+@Uniform.test_iff : ∀ {I : Type u_1} {A : Type u_2} [inst : Fintype I] [inst_1 : DecidableEq I]
+  [inst_2 : AddCommGroup A] [inst_3 : DecidableEq A] (χ : (I → ℕ) →+ A) (Q : ↥(Kernel χ) →+ ℤ) {s : Finset ↥(Kernel χ)},
+  Generates s → ∀ (k : ℕ), Uniform.test χ Q s k = true ↔ SplitsAt Q k
+@Uniform.split_of_barrier : ∀ {I : Type u_1} {A : Type u_2} [inst : Fintype I] [inst_1 : AddCommGroup A]
+  {χ : (I → ℕ) →+ A} {Q : ↥(Kernel χ) →+ ℤ} {k : ℕ} (x : ↥(Kernel χ)),
+  ↑k ∣ Q x →
+    0 < Q x →
+      OnLattice (Occupation.spectrum (fun (x : I) => Statistic.fermion) χ Q (Uniform.barrier ↑x).energy) k →
+        ∃ (y : ↥(Kernel χ)) (z : ↥(Kernel χ)), y + z = x ∧ Q y = ↑k
+@Uniform.all_iff_splits : ∀ {I : Type u_1} {A : Type u_2} [inst : Fintype I] [inst_1 : AddCommGroup A]
+  {χ : (I → ℕ) →+ A} {Q : ↥(Kernel χ) →+ ℤ} {k : ℕ},
+  (∃ (x : ↥(Kernel χ)), 0 < Q x) → (Uniform.AllModes χ Q k ↔ SplitsAt Q k)
+@Uniform.all_iff_fermions : ∀ {I : Type u_1} {A : Type u_2} [inst : Fintype I] [inst_1 : AddCommGroup A]
+  {χ : (I → ℕ) →+ A} {Q : ↥(Kernel χ) →+ ℤ} {k : ℕ},
+  (∃ (x : ↥(Kernel χ)), 0 < Q x) → (Uniform.AllModes χ Q k ↔ Uniform.Fermions χ Q k)
+@Uniform.test_all : ∀ {I : Type u_1} {A : Type u_2} [inst : Fintype I] [inst_1 : DecidableEq I]
+  [inst_2 : AddCommGroup A] [inst_3 : DecidableEq A] (χ : (I → ℕ) →+ A) (Q : ↥(Kernel χ) →+ ℤ) {s : Finset ↥(Kernel χ)},
+  Generates s → (∃ (x : ↥(Kernel χ)), 0 < Q x) → ∀ (k : ℕ), Uniform.test χ Q s k = true ↔ Uniform.AllModes χ Q k
+@Uniform.obstruction_iff : ∀ {I : Type u_1} {A : Type u_2} [inst : Fintype I] [inst_1 : DecidableEq I]
+  [inst_2 : AddCommGroup A] [inst_3 : DecidableEq A] (χ : (I → ℕ) →+ A) (Q : ↥(Kernel χ) →+ ℤ) (s : Finset ↥(Kernel χ))
+  {k : ℕ}, 0 < k → ((Uniform.obstructions χ Q s k).Nonempty ↔ Uniform.test χ Q s k = false)
+@Uniform.obstruction_fails : ∀ {I : Type u_1} {A : Type u_2} [inst : Fintype I] [inst_1 : DecidableEq I]
+  [inst_2 : AddCommGroup A] [inst_3 : DecidableEq A] (χ : (I → ℕ) →+ A) (Q : ↥(Kernel χ) →+ ℤ) {s : Finset ↥(Kernel χ)}
+  {k : ℕ} {x : ↥(Kernel χ)},
+  x ∈ Uniform.obstructions χ Q s k →
+    ¬OnLattice (Occupation.spectrum (fun (x : I) => Statistic.fermion) χ Q (Uniform.barrier ↑x).energy) k
+@Uniform.leastUnit_spec : ∀ {I : Type u_1} {A : Type u_2} [inst : Fintype I] [inst_1 : DecidableEq I]
+  [inst_2 : AddCommGroup A] [inst_3 : DecidableEq A] (χ : (I → ℕ) →+ A) (Q : ↥(Kernel χ) →+ ℤ) {s : Finset ↥(Kernel χ)},
+  Generates s → (∃ (x : ↥(Kernel χ)), 0 < Q x) → IsLeast {k : ℕ | Uniform.AllModes χ Q k} (Uniform.leastUnit χ Q s)
+@Uniform.leastUnit_eq : ∀ {I : Type u_1} {A : Type u_2} [inst : Fintype I] [inst_1 : DecidableEq I]
+  [inst_2 : AddCommGroup A] [inst_3 : DecidableEq A] (χ : (I → ℕ) →+ A) (Q : ↥(Kernel χ) →+ ℤ)
+  {s t : Finset ↥(Kernel χ)},
+  Generates s → Generates t → (∃ (x : ↥(Kernel χ)), 0 < Q x) → Uniform.leastUnit χ Q s = Uniform.leastUnit χ Q t
+@Algorithm.optimalUnit_spec : ∀ {I : Type u_1} {T : Type u_2} [inst : Fintype I] [inst_1 : DecidableEq I]
+  [inst_2 : AddCommGroup T] [inst_3 : Fintype T] [inst_4 : DecidableEq T] {d : ℕ} (χ : (I → ℕ) →+ T × (Fin d → ℤ))
+  (Q : ↥(Kernel χ) →+ ℤ),
+  (∃ (x : ↥(Kernel χ)), 0 < Q x) →
+    IsLeast {k : ℕ | Uniform.AllModes χ Q k} (Algorithm.optimalUnit χ Q) ∧
+      IsLeast {k : ℕ | Uniform.Fermions χ Q k} (Algorithm.optimalUnit χ Q)
+@Projection.fixedSpectrum_presented : ∀ {I : Type u_1} {K : Type u_2} {T : Type u_3} [inst : Fintype I]
+  [inst_1 : Group K] [inst_2 : AddCommGroup T] {d : ℕ} (κ : I → K →* Circle) (χ : (I → ℕ) →+ T × (Fin d → ℤ))
+  (hχ : ∀ (x : I → ℕ), χ x = 0 ↔ (Projection.constraint κ) x = 0) (Q : ↥(Kernel (Projection.constraint κ)) →+ ℤ)
+  (R : ↥(Kernel χ) →+ ℤ),
+  (∀ (x : I → ℕ) (h : χ x = 0), R ⟨x, h⟩ = Q ⟨x, ⋯⟩) →
+    ∀ (σ : I → Statistic) (e : I → ℕ → ℝ), Projection.fixedSpectrum σ κ Q e = Occupation.spectrum σ χ R e
+@Projection.optimalPresented : ∀ {I : Type u_1} {K : Type u_2} {T : Type u_3} [inst : Fintype I] [inst_1 : Group K]
+  [inst_2 : AddCommGroup T] {d : ℕ} (κ : I → K →* Circle) (χ : (I → ℕ) →+ T × (Fin d → ℤ))
+  (hχ : ∀ (x : I → ℕ), χ x = 0 ↔ (Projection.constraint κ) x = 0) (Q : ↥(Kernel (Projection.constraint κ)) →+ ℤ)
+  (R : ↥(Kernel χ) →+ ℤ),
+  (∀ (x : I → ℕ) (h : χ x = 0), R ⟨x, h⟩ = Q ⟨x, ⋯⟩) →
+    ∀ [inst_3 : DecidableEq I] [inst_4 : Fintype T] [inst_5 : DecidableEq T],
+      (∃ (x : ↥(Kernel χ)), 0 < R x) →
+        IsLeast
+          {k : ℕ |
+            ∀ (σ : I → Statistic) (e : I → ℕ → ℝ),
+              (∀ (i : I) (j : ℕ), 0 ≤ e i j) →
+                (∀ (i : I), Monotone (e i)) → OnLattice (Projection.fixedSpectrum σ κ Q e) k}
+          (Algorithm.optimalUnit χ R)
+Example.redundant_generates : Generates Example.redundant
+Example.redundant_optimum : Uniform.leastUnit Example.parity Example.evenCharge Example.redundant =
+  Algorithm.optimalUnit Example.parity Example.evenCharge
+@Uniform.Paired.lcm_dvd : ∀ {I : Type u_1} [inst : Fintype I] {a : I → ℕ} {k : ℕ},
+  Uniform.Paired a k → (∀ (i : I), 0 < a i) → Finset.univ.lcm a ∣ k
+Uniform.sharp_uniform : ∀ (t : ℕ),
+  2 ≤ t →
+    ∃ (a : Sharp.Species t → ℕ),
+      Function.Injective a ∧
+        (∀ (i : Sharp.Species t), 0 < a i) ∧
+          a none = 1 ∧
+            ∀ (k : ℕ),
+              (Uniform.Paired a k ↔ ∃ (M : ℕ), t ≤ M ∧ k = M * Finset.univ.lcm a) ∧
+                (Uniform.Factors a k ↔ ∃ (M : ℕ), t ≤ M ∧ k = M * Finset.univ.lcm a)
+@Signed.lcm_dvd : ∀ {I : Type u_1} [inst : Fintype I] [inst_1 : DecidableEq I] {Q : (I → ℕ) →+ ℤ} {k : ℕ},
+  SplitsAt Q k → (weights Q (particles I)).lcm id ∣ k
+@Signed.Family.mass_box : ∀ {t : ℕ} (F : Signed.Family t) (B : ℕ), F.mass (F.box B) = (t + B) * F.L + 1
+@Signed.Family.outside : ∀ {t : ℕ} (F : Signed.Family t) {u : ℕ},
+  0 < u →
+    u < t →
+      ∀ (x : Signed.Species t → ℕ), F.charge x = ↑(u * F.L) → (∀ (i : Signed.Species t), x i ≤ F.box (u - 1) i) → False
+@Signed.Family.low : ∀ {t : ℕ} (F : Signed.Family t) {u : ℕ},
+  0 < u → u < t → ↑(F.budget * ((u - 1) * F.d 0 + 1)) ≤ sInf (F.raw ↑(u * F.L))
+@Signed.Family.high : ∀ {t : ℕ} (F : Signed.Family t) {B : ℕ},
+  B < t → sInf (F.raw ↑((t + B) * F.L)) < ↑(F.budget * (B * F.d 0 + 1))
+@Signed.Family.violation : ∀ {t : ℕ} (F : Signed.Family t),
+  2 ≤ t →
+    ∀ {u : ℕ},
+      0 < u → u < t → t ≤ 2 * u → sInf (F.raw ↑(2 * u * F.L)) < sInf (F.raw ↑(u * F.L)) + sInf (F.raw ↑(u * F.L))
+Signed.sharp_positive : ∀ (t : ℕ),
+  2 ≤ t →
+    ∃ (Q : (Signed.Species t → ℕ) →+ ℤ) (e : Signed.Species t → ℕ → ℝ),
+      Q (particle none) = -1 ∧
+        (∀ (i : Fin (t + 1)), 0 < Q (particle (some i))) ∧
+          (∀ (i : Signed.Species t) (j : ℕ), 0 < e i j) ∧
+            (∀ (i : Signed.Species t), Monotone (e i)) ∧
+              (∀ (i : Signed.Species t), Filter.Tendsto (e i) Filter.atTop Filter.atTop) ∧
+                have W := weights Q (particles (Signed.Species t));
+                have L := W.lcm id;
+                let χ := Signed.unrestricted (Signed.Species t);
+                have S :=
+                  Occupation.spectrum (fun (x : Signed.Species t) => Statistic.fermion) χ (Signed.restricted Q) e;
+                W.card = t + 1 ∧
+                  (∀ (q : ℤ), (S q).Nonempty) ∧
+                    Attained S ∧
+                      (∀ (M : ℕ), OnLattice S (M * L) ↔ t ≤ M) ∧
+                        ∀ (k : ℕ), Uniform.AllModes χ (Signed.restricted Q) k ↔ ∃ (M : ℕ), t ≤ M ∧ k = M * L
 'Occupation.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Occupation.splitLabel' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Occupation.label_onLattice' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -539,8 +762,38 @@ Sharp.sharp_multiplier : ∀ (t : ℕ),
 'Occupation.Sharp.sharp_multiplier' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Occupation.Egyptian.exists_isSylvesterEgyptian' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Occupation.Egyptian.IsSylvesterEgyptian.pairwise_coprime' depends on axioms: [propext, Classical.choice, Quot.sound]
-Checked 844 declarations from 30 Occupation modules
+'Occupation.SplitsAt.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.SplitsAt.onLattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Uniform.bounded_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Uniform.test_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Uniform.split_of_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Uniform.all_iff_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Uniform.all_iff_fermions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Uniform.test_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Uniform.obstruction_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Uniform.obstruction_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Uniform.leastUnit_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Uniform.leastUnit_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Algorithm.optimalUnit_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Projection.fixedSpectrum_presented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Projection.optimalPresented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Example.redundant_generates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Example.redundant_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Uniform.Paired.lcm_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Uniform.sharp_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Signed.lcm_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Signed.Family.mass_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Signed.Family.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Signed.Family.low' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Signed.Family.high' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Signed.Family.violation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Occupation.Signed.sharp_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 1021 declarations from 40 Occupation modules
 ("label", 6)
 ("factor", 18)
 ("finite", 2)
 ("mixed", 1)
+("optimum", 2)
+("redundant", 4, 2)
+("obstruction", {2})
+("mixed optimum", 1)
