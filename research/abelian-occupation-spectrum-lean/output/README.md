@@ -18,6 +18,7 @@ This directory is self-contained apart from the pinned Lean and Mathlib dependen
 | `Occupation.absolute_onLattice`, `Occupation.weightedReduced` | Second formula using distinct nonzero absolute weights |
 | `Occupation.Free.freeSpectrum` | Signed convolution from two conjugate towers of actual modes |
 | `Occupation.Capacity.Four.first_lcm_multiple` | Explicit fermionic spectrum that fails at 60 and works at 120 |
+| `Occupation.Sharp.sharp_multiplier` | One fixed system of $t+2$ conjugate fermion pairs works at $ML$ exactly for $M\ge t$, for each $t\ge2$ |
 | `Occupation.Example.mixed_projection` | A charge integral only after projection, with unit 1 |
 
 ## Reproduction
@@ -33,7 +34,9 @@ lake env lean -j1 Audit.lean
 
 If an exact Mathlib checkout with its dependencies and compiled cache already exists, the optional command `uv run --no-project python script/cache.py <mathlib-directory>` writes a local ignored `.lake/package-overrides.json` after validating the tracked revisions. Then use the last two Lake commands. On the shared research machine use the current single queue from the enclosing unit's entry for each Lean command.
 
-The [core transcript](audit/core.txt) records the elaborated types with implicit and instance parameters, key definitions, `#print axioms` and four executable evaluations. The audit rejects any dependency outside `propext`, `Classical.choice` and `Quot.sound` in the imported project inventory. Numerical evaluations illustrate the definitions. The proofs do not take those evaluations as inputs.
+The [audit transcript](audit/lean.txt) records the elaborated types with implicit and instance parameters, key definitions, `#print axioms` and four executable evaluations. The audit rejects any dependency outside `propext`, `Classical.choice` and `Quot.sound` in the imported project inventory. Numerical evaluations illustrate the definitions. The proofs do not take those evaluations as inputs.
+
+The [incremental build](audit/build.txt) and [audit](audit/lean.txt) both exited successfully. The audit covered 844 declarations in 30 project modules with 60 explicit type checks and 69 named axiom reports. The [earlier transcript](audit/core.txt) covers the core checkpoint before the sharp multiplier supplement. To check file integrity from this directory use `shasum -a 256 -c audit/SHA256` or `uv run --no-project python script/record.py`. These check the source and evidence files against the recorded digests. Proof verification uses the Lean commands above.
 
 ## Interpretation
 

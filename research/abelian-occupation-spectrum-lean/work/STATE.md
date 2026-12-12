@@ -11,9 +11,12 @@
 | 2026-12-12 04:15 | 对角作用、投影与归一化 | 2006 | 核心 1270 行及 Action、Projection、Example、Normalization 共四个增量模块通过 Lake，投影的联合点谱与混合样例单位一已编译。根入口合并与扩展审计待最终验收 |
 | 2026-12-12 04:23 | 边界与实际能谱 | 2515 | Free、Obstruction、Cutoff、Capacity 已逐模块编译，基本例得到 $F(60)=61$ 与 $F(120)=120$，投影及旧卷积主项均已构建。补充绝对值单位在试证，正式入口与全清单公理审计待验收 |
 | 2026-12-12 04:32 | 改进单位、核心独立验收 | 2900 | `lake build +Occupation` 与 `lake env lean -j1 Audit.lean` 成功，核心 25 模块、617 个声明，45 个类型和 52 次显式公理检查。原始输出在 `output/audit/core.txt`。复用另 298 行。正在证明同一谱上所有较小公倍数均失效的补充族 |
+| 2026-12-12 04:45 | 核心 `e3dd66422d` 及共轭塔的精确乘数 | 3643 | GDM Sylvester–Znám 摘录、算术、模式代价、两段极小值、同一谱的乘数充要条件均已编译。入口增量编译和独立 Audit 成功，30 个模块 844 个声明，60 次类型检查和 69 次显式公理报告。外部移植另 507 行。详见 `output/audit/lean.txt` |
 
-当前从 [ENTRY.md](../ENTRY.md) 与[独立陈述](../input/statement.md)进入。[源码记录](upstream.md)记复用选择。编译在 `output/` 排队，失败时保留源码继续修复。
+当前从 [ENTRY.md](../ENTRY.md) 与[独立陈述](../input/statement.md)进入。[源码记录](upstream.md)记复用选择。如需复验，从 `output/` 按入口的资源顺序运行。
 
 ## 交接
 
-核心版本 `afac87ca` 的 `Occupation.lean` 已通过 Lake 构建。其独立 `Audit.lean` 使用的 `pp.width` 是未知选项，需取下一次提交的 `format.width` 写法。此修订只改核验输出，不更改证明或量词。2026-12-12 04:02 UTC，实际等距作用与不变空间的 `Occupation.Action` 已单独构建。04:15 UTC 投影模块和归一化样例已构建。04:23 UTC 旧稿边界及补充谱例的模块通过。独立审计日志将在正式入口合并后保存。
+正式源码从 [工程入口](../output/README.md) 读取，数学说明见[中文](../output/result.zh.md)、[英文](../output/result.en.md)和[证明映射](../output/map.md)。初版 `afac87ca` 的排版选项已在 `0c3b489` 修正。核心版 `e3dd66422d` 以 [core.txt](../output/audit/core.txt) 为据。新增结论将 $M\ge\max(1,s-2)$ 的整数乘数一次涵盖，并证明共轭费米塔在 $ML$ 上的精确乘数阈值。原 `weightedPositive` 和 `weightedConvolution` 陈述保留。双语稿取新增两段代价公式时，以从零编号的模式为准，与从一编号的 `j>c` 相同。
+
+本地审计只使用已缓存 Mathlib 和单队列增量，未安排冷构建或整套重放。全题 Comparator 的阻塞原因见[原审核](../input/comparator.md)。只给出独立 Lean 结论和源码核验。没有一般相互作用 CFT 的结论。

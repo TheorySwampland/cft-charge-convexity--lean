@@ -38,6 +38,23 @@ open Occupation
 #print Occupation.Capacity.Fits
 #print Occupation.Capacity.model
 
+#print Occupation.Free.factor
+#print Occupation.Free.raw
+#print Occupation.Capacity.coefficient
+#print Occupation.Sharp.Index
+#print Occupation.Sharp.Species
+#print Occupation.Sharp.Family
+#print Occupation.Sharp.Family.weight
+#print Occupation.Sharp.Family.cap
+#print Occupation.Sharp.Family.special
+#print Occupation.Sharp.Family.expand
+#print Occupation.Sharp.Family.scale
+#print Occupation.Sharp.Tower
+#print Occupation.Sharp.stepCost
+#print Occupation.Sharp.Tower.energy
+#print Occupation.Sharp.Tower.spectrum
+#print Occupation.Sharp.Family.tower
+
 -- @ keeps instance arguments and implicit parameters visible.
 #check @Occupation.extract
 #check @Occupation.splitLabel
@@ -84,6 +101,22 @@ open Occupation
 #check @Occupation.Example.parent_not_periodic
 #check @Occupation.Example.agrees_on_invariants
 #check @Occupation.Example.mixed_projection
+
+#check @Occupation.absolute_onLattice_with
+#check @Occupation.weightedReduced_with
+#check @Occupation.Sharp.card_species
+#check @Occupation.Sharp.family_exists
+#check @Occupation.Sharp.Family.lcm_weight
+#check @Occupation.Sharp.Family.mass_cap
+#check @Occupation.Sharp.Family.outside
+#check @Occupation.Sharp.Tower.gap
+#check @Occupation.Sharp.Tower.realize
+#check @Occupation.Sharp.Family.first_minimum
+#check @Occupation.Sharp.Family.second_minimum
+#check @Occupation.Sharp.Family.defect
+#check @Occupation.Sharp.Family.violates
+#check @Occupation.Sharp.Family.threshold
+#check @Occupation.Sharp.sharp_multiplier
 
 -- Explicit transitive dependencies, including the adapted upstream lemmas.
 #print axioms Occupation.extract
@@ -138,6 +171,24 @@ open Occupation
 #print axioms Occupation.Tau.isSelfAdjoint_diagonalCLM_iff
 #print axioms AddSubmonoid.fg_of_subtractive
 #print axioms Set.IsPWO.image_of_monotone
+
+#print axioms Occupation.absolute_onLattice_with
+#print axioms Occupation.weightedReduced_with
+#print axioms Occupation.Sharp.card_species
+#print axioms Occupation.Sharp.family_exists
+#print axioms Occupation.Sharp.Family.lcm_weight
+#print axioms Occupation.Sharp.Family.mass_cap
+#print axioms Occupation.Sharp.Family.outside
+#print axioms Occupation.Sharp.Tower.gap
+#print axioms Occupation.Sharp.Tower.realize
+#print axioms Occupation.Sharp.Family.first_minimum
+#print axioms Occupation.Sharp.Family.second_minimum
+#print axioms Occupation.Sharp.Family.defect
+#print axioms Occupation.Sharp.Family.violates
+#print axioms Occupation.Sharp.Family.threshold
+#print axioms Occupation.Sharp.sharp_multiplier
+#print axioms Occupation.Egyptian.exists_isSylvesterEgyptian
+#print axioms Occupation.Egyptian.IsSylvesterEgyptian.pairwise_coprime
 
 -- Check the imported project's declaration inventory as well as named results.
 open Lean in

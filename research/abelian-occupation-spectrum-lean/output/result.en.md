@@ -44,7 +44,7 @@ Group the nonzero generator charges by **magnitude**. Put $V=\{|Q(g)|:g\in G,\ Q
 $$
 k_{\rm abs}=\max(1,s-2)D
 $$
-also works in Theorem 1. Magnitudes occurring only with a negative sign enter this formula. Neither bound dominates the other in general. For paired towers $V$ consists of the distinct nonzero absolute weights, so the factor-count multiplier can be reduced to $\max(1,s-2)$. For Theorem 2 one uses the charges of kernel generators.
+also works in Theorem 1. In fact every integer multiplier at least this large works in place of $\max(1,s-2)$. Magnitudes occurring only with a negative sign enter this formula. Neither bound dominates the other in general. For paired towers $V$ consists of the distinct nonzero absolute weights, so the factor-count multiplier can be reduced to $\max(1,s-2)$. For Theorem 2 one uses the charges of kernel generators.
 
 It suffices to extract one positive block of charge $D$ whenever the total is $tD$ with $t>0$ and $t\ge s-1$. Let $A_w$ be the signed net charge of the magnitude-$w$ group. If $A_w\ge D$, enough positive occurrences are available there. Otherwise the gaps $b_w=D-A_w$ are positive and sum to $(s-t)D$. Hence $t=s-1$, the gaps sum to $D$, and every gap is strictly less than $D$.
 
@@ -97,6 +97,39 @@ $$
 F(120)=120<122=2F(60).
 $$
 The unscaled LCM fails here. The original sufficient unit $180$ works and so does $120$ from the magnitude rule. Hence $120$ is the smallest valid **multiple of $60$** for this example. Other units are not excluded. This argument uses the specified towers and proves a stronger conclusion than the suballocation calculation alone. No claim is made that these artificial towers occur in a local CFT.
+
+## The sharp multiplier for paired towers
+
+**Theorem 4** (`Sharp.sharp_multiplier`). For each integer $t\ge2$ there is one system of $s=t+2$ pairs of conjugate fermionic towers, with distinct positive weights including $1$. All one-particle energies are positive, nondecreasing and tend to infinity. Every integer charge is occupied. For this system, if $L$ is the LCM of the weights, both the raw minimum and its signed convolution satisfy
+$$
+\operatorname{OnLattice}(ML)\quad\Longleftrightarrow\quad M\ge t
+\qquad(M\in\mathbb N).
+$$
+Thus $\max(1,s-2)$ is the least universally sufficient **LCM multiplier** at fixed $s$. For $s\le3$ the upper bound is already one. This statement leaves units outside $L\mathbb N$ open.
+
+**Arithmetic input.** Use the weight and capacity family of [Muller–Paemurru, Lemmas 8.1 and 8.5, Remark 8.6 and Theorem 8.7](https://arxiv.org/pdf/2510.03036v2#page=37). Starting from an empty tuple, append one plus the current product $t$ times. Write $P$ for the resulting product and append $P-1$ as a distinguished final denominator $d_*$. The $t+1$ denominators $d_i$ are pairwise coprime. Put $L=P(P-1)$, $w_i=L/d_i$, $c_i=d_i-1$, and add the species $w_0=c_0=1$. We have $\sum_{i\ne0}w_i=L+1$ and $w\cdot c=tL$. Write $c(B)=c+B d_*\,\mathbf e_*$, so $w\cdot c(B)=(t+B)L$.
+
+For $0<u<t$, no nonnegative vector $x\le c(u-1)$ has weight $uL$. Indeed, if $x_0=0$, reduction modulo each $d_i$ gives $d_i\mid x_i$. Only the distinguished species can contribute, with weight at most $(u-1)L$. If $x_0=1$, apply the same argument to $c(u-1)-x$ of weight $(t-1)L$. This is `Sharp.Family.outside`.
+
+**One fixed spectrum.** Put $D=t d_*$, $p_*=1$, $p_i=D$ elsewhere and $h=c(t-1)$. For both signs take
+$$
+e_i(j)=D w_i+p_i\,\mathbf 1_{j\ge c_i}+(j+1-h_i)_+,\qquad j\ge0.
+$$
+The last term makes every tower divergent. After reducing to signed net occupations, the excess over $Dq$ is a sum of nonnegative terms. A negative coordinate costs at least $D$ in excess. A nonnegative coordinate $x_i$ costs at least $p_i(x_i-c_i)_+$ in excess, with equality up to $h_i$. Consequently the two attained minima are
+$$
+F(uL)-D uL=
+\begin{cases}
+(u-1)d_*+1,&1\le u<t,\\
+(u-t)d_*,&t\le u<2t.
+\end{cases}
+$$
+In the first range a smaller excess would force the excluded box $c(u-1)$. Filling only the distinguished species with $u d_*$ particles attains equality. In the second range $u=t+B$, an excess below $B d_*$ would force a proper subvector of $c(B)$, of insufficient weight. For $B=0$ use nonnegativity. The fill $c(B)$ attains equality throughout.
+
+For each $0<M<t$ take $n=\lfloor(t-1)/M\rfloor$ and $u=nM$. Then $0<u<t\le2u<2t$ and
+$$
+2F(uL)-F(2uL)=(t-2)d_*+2>0.
+$$
+The same spectrum therefore violates the inequality at $m=n$ for **every** smaller positive multiplier. All $M\ge t$ work by `weightedReduced_with` and the exact reduction. The spectral conclusion uses the two specified cost windows in addition to the classical arithmetic obstruction.
 
 ## Scope and attribution
 

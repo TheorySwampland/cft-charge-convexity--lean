@@ -56,15 +56,17 @@ theorem split_absolute {s : Finset Γ} (hs : Generates s) (Q : Γ →+ ℤ)
     exact ⟨b + y, z, by rw [add_assoc, hyz, hbc],
       by rw [map_add, hb, hy, Nat.succ_mul, Nat.cast_add, add_comm], hz⟩
 
-/-- A second sufficient formula depending on all nonzero absolute generator charges. -/
-theorem absolute_onLattice {s : Finset Γ} (hs : Generates s) (Q : Γ →+ ℤ)
+/-- Every sufficiently large multiplier works, including multipliers which
+are not divisible by the smallest one supplied by this bound. -/
+theorem absolute_onLattice_with {s : Finset Γ} (hs : Generates s) (Q : Γ →+ ℤ)
     (hp : ∃ x, 0 < Q x) (E : Γ → ℝ) (h0 : ∀ x, 0 ≤ E x)
-    (hadd : ∀ x y, E x + E y ≤ E (x + y)) :
-    OnLattice (levels Q E) (absoluteUnit (magnitudes Q s)) := by
+    (hadd : ∀ x y, E x + E y ≤ E (x + y)) {M : ℕ}
+    (hm : max 1 ((magnitudes Q s).card - 2) ≤ M) :
+    OnLattice (levels Q E) (M * (magnitudes Q s).lcm id) := by
   let W := magnitudes Q s
-  let M := max 1 (W.card - 2)
   let L := W.lcm id
-  have hM : 0 < M := by unfold M; omega
+  change max 1 (W.card - 2) ≤ M at hm
+  have hM : 0 < M := by omega
   have hL : 0 < L := lcm_pos (show 0 ∉ W from notMem_erase _ _)
   have hd (w : ℕ) (hw : w ∈ W) : w ∣ L := Finset.dvd_lcm (f := id) hw
   obtain ⟨g, hg, hq⟩ := hs.positive Q hp
@@ -82,7 +84,6 @@ theorem absolute_onLattice {s : Finset Γ} (hs : Generates s) (Q : Γ →+ ℤ)
   obtain ⟨x, hx, hv⟩ := (hmin _ (hocc (m + n))).1
   have hr : W.card ≤ n * M + 2 := by
     have h := Nat.le_mul_of_pos_left M hn
-    unfold M at *
     omega
   have hq' : Q x = ↑((m * M + n * M) * L) := by
     rw [← Nat.add_mul, Nat.mul_assoc]
@@ -92,6 +93,13 @@ theorem absolute_onLattice {s : Finset Γ} (hs : Generates s) (Q : Γ →+ ℤ)
   rw [← hv, ← he]
   exact (add_le_add ((hmin _ (hocc m)).2 ⟨y, hy, rfl⟩)
     ((hmin _ (hocc n)).2 ⟨z, hz, rfl⟩)).trans (hadd y z)
+
+/-- A second sufficient formula depending on all nonzero absolute generator charges. -/
+theorem absolute_onLattice {s : Finset Γ} (hs : Generates s) (Q : Γ →+ ℤ)
+    (hp : ∃ x, 0 < Q x) (E : Γ → ℝ) (h0 : ∀ x, 0 ≤ E x)
+    (hadd : ∀ x y, E x + E y ≤ E (x + y)) :
+    OnLattice (levels Q E) (absoluteUnit (magnitudes Q s)) :=
+  absolute_onLattice_with hs Q hp E h0 hadd le_rfl
 
 section
 variable {I A : Type*} [Fintype I] [AddCommGroup A]
@@ -130,19 +138,27 @@ theorem Pair.magnitudes_eq [DecidableEq I] (a : I → ℤ) :
 def reducedUnit (a : I → ℤ) : ℕ :=
   absoluteUnit ((charged a).image fun i => (a i).natAbs)
 
-/-- The improved convention counts distinct nonzero magnitudes, even for
-signed allocations. The factor-count formula remains available separately. -/
-theorem weightedReduced (a : I → ℤ) (f : I → ℤ → ℝ) (ha : ∃ i, a i ≠ 0)
-    (hf : ∀ i, StrongFactor (f i)) :
-    OnLattice (convolution a f) (reducedUnit a) := by
+/-- All multipliers at least the magnitude bound work for the signed convolution. -/
+theorem weightedReduced_with (a : I → ℤ) (f : I → ℤ → ℝ) (ha : ∃ i, a i ≠ 0)
+    (hf : ∀ i, StrongFactor (f i)) {M : ℕ}
+    (hm : max 1 (((charged a).image fun i => (a i).natAbs).card - 2) ≤ M) :
+    OnLattice (convolution a f) (M * ((charged a).image fun i => (a i).natAbs).lcm id) := by
   classical
-  have h := absolute_onLattice generates_particles (Pair.charge a) (Pair.positive ha)
-    (Pair.cost f) (Pair.cost_nonneg hf) (Pair.cost_add hf)
+  rw [← Pair.magnitudes_eq] at hm
+  have h := absolute_onLattice_with generates_particles (Pair.charge a) (Pair.positive ha)
+    (Pair.cost f) (Pair.cost_nonneg hf) (Pair.cost_add hf) hm
   rw [Pair.magnitudes_eq] at h
   refine ⟨h.positive, fun n hn => ((Pair.reduction a hf).nonempty_iff _).mp (h.occupied n hn), ?_⟩
   intro m n hm hn
   simp only [convolution_inf_eq a f hf]
   exact h.superadditive m n hm hn
+
+/-- The improved convention counts distinct nonzero magnitudes, even for
+signed allocations. The factor-count formula remains available separately. -/
+theorem weightedReduced (a : I → ℤ) (f : I → ℤ → ℝ) (ha : ∃ i, a i ≠ 0)
+    (hf : ∀ i, StrongFactor (f i)) :
+    OnLattice (convolution a f) (reducedUnit a) :=
+  weightedReduced_with a f ha hf le_rfl
 
 theorem Free.reduced (σ : I → Statistic) (e : I → ℕ → ℝ) (a : I → ℤ)
     (ha : ∃ i, a i ≠ 0) (h0 : ∀ i j, 0 ≤ e i j) (he : ∀ i, Monotone (e i)) :
