@@ -34,3 +34,7 @@
 ### 恢复入口
 
 稿件采用的主入口固定于本仓 `7391981292ad284694132e6e622af849b16a138d` 的本单元 `output/`。该版 40 模块、1021 个声明的[核验日志](output/audit/lean.txt)保留不变。后续增加[可选入口](output/Occupation/Interval.lean)，其 8 模块、131 个声明的[独立日志](output/interval/lean.txt)单列。两组证明共享工具链与 Mathlib。无需把缓存纳入源码包。
+
+## 旧路径
+
+`input/` 保留读取时的原样，不随路径迁移改写；其中 research-discussion 的 `zoo/lean/` 已撤销，现为 research-task 的 `task/research-swarm/lean/`。
