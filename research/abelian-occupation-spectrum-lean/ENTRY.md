@@ -17,7 +17,7 @@
 ### 资源和权限
 
 * 仅在本单元内写入，读取相关研究原稿、上游工程及本机缓存。允许查阅公开资料。保留原私有仓同步，按批次只提交本单元，不推送或发布。
-* 本机共享 M2 八核和 24 GiB，优先复用锁定的 Mathlib 及 Lake overrides。优先 Ising 全律唯一性。推迟大批次和整套重放。确需的短编译与交付验收在各自工作目录以 `/usr/bin/lockf -k $HOME/Project/Research/research-task/.state/lock/lean.lock /usr/bin/nice -n 12 /usr/bin/env LEAN_NUM_THREADS=1` 为命令前缀，单项排队，不嵌套。
+* 本机共享 M2 八核和 24 GiB，优先复用锁定的 Mathlib 及 Lake overrides。优先 Ising 全律唯一性。推迟大批次和整套重放。确需的短编译与交付验收在各自工作目录以 `/usr/bin/nice -n 12 /usr/bin/env LEAN_NUM_THREADS=1` 为命令前缀，逐项进行。
 
 ## 证明推进
 
@@ -37,4 +37,4 @@
 
 ## 旧路径
 
-`input/` 保留读取时的原样，不随路径迁移改写；其中 research-discussion 的 `zoo/lean/` 已撤销，现为 research-task 的 `task/research-swarm/lean/`。
+`input/` 保留读取时的原样，不随路径迁移改写；其中 research-discussion 的 `zoo/lean/` 已撤销，现为 research-task 的 `task/research-swarm/lean/`。记录中的全机锁（`ising.lock`、`analysis.lock`、`proof.lock`）是 2026-12-12 的临时安排，已撤销，编译与核验不再加全机锁。
